@@ -145,6 +145,12 @@ class Builder:
             self.sectors[sec][o:o + n] = body[p:p + n]
             p += n
 
+    def current(self, sector, count):
+        """count sectors from sector as patched so far (original where untouched)."""
+        return b"".join(bytes(self.sectors[k]) if k in self.sectors
+                        else bytes(self.data[k * 2048:(k + 1) * 2048])
+                        for k in range(sector, sector + count))
+
     def pre(self, off, body):
         """An in-place edit made before scenes are rebuilt (menu text, place
         names): blocks and overlays that get rebuilt or moved carry it along."""
@@ -296,7 +302,10 @@ class Builder:
             e_new.append(cur)
             if g.e[i + 1] > g.e[i]:
                 s, l = g.sector + g.e[i], g.e[i + 1] - g.e[i]
-                body = new_data.get(s, data[s * 2048:(s + l) * 2048])
+                # unchanged variants are copied as already patched, not from
+                # the original: packed scenes inside them were written in
+                # place by put() and would otherwise stay Japanese
+                body = new_data.get(s) or self.current(s, l)
                 for k in range(len(body) // 2048):
                     self.append.append(body[k * 2048:(k + 1) * 2048])
                 cur += len(body) // 2048
