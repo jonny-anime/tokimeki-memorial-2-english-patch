@@ -20,7 +20,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract_scripts as X  # noqa: E402
 import pictures  # noqa: E402
-from art import date_tiles, file_select, name_buttons, stat_labels, title_menu  # noqa: E402
+from art import date_tiles, file_select, name_buttons, phone_stats, stat_labels, title_menu  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pictures")
 
@@ -37,6 +37,11 @@ def recipes(get):
     def title(side):
         return lambda: title_menu.apply(get(2, "728:1988"), get(2, "730:1820"))[side]
 
+    def phone(strip, i):
+        names = {"a": ["r23380:440", "r23381:1900", "r23382:496", "r23382:1308"],
+                 "b": ["r23384:916", "r23385:772", "r23385:1388", "r23386:128"]}[strip]
+        return lambda: phone_stats.apply([get(2, n, 128, 8) for n in names])[i]
+
     return {
         "name_buttons.png": lambda: name_buttons.apply(get(1, "s2067:952")),
         "name_buttons_packet.png": lambda: name_buttons.apply(get(1, "73751:1416")),
@@ -48,6 +53,12 @@ def recipes(get):
         "file_select_rebuild.png": lambda: file_select.buttons(get(2, "969:360"), file_select.REBUILD),
         "title_menu_left.png": title(0),
         "title_menu_right.png": title(1),
+        "phone_stats_a1.png": phone("a", 1),
+        "phone_stats_a2.png": phone("a", 2),
+        "phone_stats_a3.png": phone("a", 3),
+        "phone_stats_b1.png": phone("b", 1),
+        "phone_stats_b2.png": phone("b", 2),
+        "phone_stats_b3.png": phone("b", 3),
     }
 
 
@@ -61,14 +72,14 @@ def main(argv):
     paths = {1: a.disc1, 2: a.disc2}
     data, cache = {}, {}
 
-    def get(disc, name):
+    def get(disc, name, width=64, bpp=4):
         if not paths[disc]:
             raise LookupError("needs --disc%d" % disc)
         if disc not in data:
             data[disc] = X.read_user_data(paths[disc])
         if (disc, name) not in cache:
             c = pictures._chunk_at(data[disc], name)
-            cache[disc, name] = pictures.pixels(c, 64, 4)
+            cache[disc, name] = pictures.pixels(c, width, bpp)
         return cache[disc, name].copy()
 
     bad = 0
@@ -90,7 +101,8 @@ def main(argv):
             continue
         im = Image.fromarray(px.astype(np.uint8), "P")
         im.putpalette(Image.open(dst).getpalette() if os.path.exists(dst)
-                      else [v * 17 for v in range(16) for _ in range(3)])
+                      else [v * 17 for v in range(16) for _ in range(3)] if px.max() < 16
+                      else [v for v in range(256) for _ in range(3)])
         im.save(dst)
         print("%-26s written" % png)
     return 1 if bad else 0

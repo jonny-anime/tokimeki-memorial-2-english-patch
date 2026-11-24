@@ -89,5 +89,59 @@
    "packets"
   ],
   "what": "Title menu, right half: オプション, ポケットステーション (OPTIONS, POCKETSTATION; two shadings), cursor bar. Disc 2 packet 730:1820, VRAM (864,0)"
+ },
+ "pic-2bd99a7b77": {
+  "png": "phone_stats_a1.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page a, piece 2 of 4; 8-bit image record in OV1 (Disc 2 r23381:1900; same on Discs 3-5). Made with tools/art/phone_stats.py"
+ },
+ "pic-29a38cae3f": {
+  "png": "phone_stats_a2.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page a, piece 3 of 4; 8-bit image record in OV1 (Disc 2 r23382:496; same on Discs 3-5). Made with tools/art/phone_stats.py"
+ },
+ "pic-cf54031f45": {
+  "png": "phone_stats_a3.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page a, piece 4 of 4; 8-bit image record in OV1 (Disc 2 r23382:1308; same on Discs 3-5). Made with tools/art/phone_stats.py"
+ },
+ "pic-ab1594ac2a": {
+  "png": "phone_stats_b1.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page b, piece 2 of 4; 8-bit image record in OV1 (Disc 2 r23385:772; same on Discs 3-5). Made with tools/art/phone_stats.py"
+ },
+ "pic-c67f6419c9": {
+  "png": "phone_stats_b2.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page b, piece 3 of 4; 8-bit image record in OV1 (Disc 2 r23385:1388; same on Discs 3-5). Made with tools/art/phone_stats.py"
+ },
+ "pic-88759a2311": {
+  "png": "phone_stats_b3.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page b, piece 4 of 4; 8-bit image record in OV1 (Disc 2 r23386:128; same on Discs 3-5). Made with tools/art/phone_stats.py"
  }
 }

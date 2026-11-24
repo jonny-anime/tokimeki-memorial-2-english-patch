@@ -840,6 +840,16 @@ for the name-entry buttons (save9):
   BUTTON is already English. `tools/art/title_menu.py` draws GAME START, OPTIONS,
   POCKETSTATION, EXTRAS (Poppins Medium, coloured row by row from the
   Japanese, 2-px shadow; experiment 21).
+- **Phone book status table (OV1, Discs 2-5).** The header of the girls'
+  status table Jun shows (NAME 文系 理系 芸術 運動 雑学) is baked into the
+  notebook background: 8-bit 128x128 image records, four side by side per
+  binder page, two pages (Disc 2 r23380:440 r23381:1900 r23382:496
+  r23382:1308 and r23384:916 r23385:772 r23385:1388 r23386:128; same
+  pictures on Discs 3-5 at other sectors). Found without a save state by
+  exporting every record of the overlay. The kanji are 0xE3 with a 0x01
+  outline on 0xD8 paper, rows 8-21; `tools/art/phone_stats.py` draws
+  Lit. Sci. Art Sports Trivia the same way (6 records patched, on screen
+  pending). "NAME" is already English.
 - **Inserted names and honorifics (`tools/strpack.py`, experiment 24).**
   `{char:NN}` (engine 0x800E3030) copies a name from the table at 0x80111588
   (3 pointers per character: surname, given name, nickname; which one, and
