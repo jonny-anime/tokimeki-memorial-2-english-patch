@@ -1,4 +1,4 @@
-"""Phone book (OV1, Discs 2-5): the girls' status table that Jun shows.
+"""Phone book (OV1, Discs 2-5): the girls' status table that Takumi shows.
 Its header 文系 理系 芸術 運動 雑学 is baked into the notebook background,
 an 8-bit strip of four 128x128 image records drawn twice (one per binder
 page; Disc 2 r23380:440 r23381:1900 r23382:496 r23382:1308 and r23384:916

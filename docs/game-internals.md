@@ -841,7 +841,7 @@ for the name-entry buttons (save9):
   POCKETSTATION, EXTRAS (Poppins Medium, coloured row by row from the
   Japanese, 2-px shadow; experiment 21).
 - **Phone book status table (OV1, Discs 2-5).** The header of the girls'
-  status table Jun shows (NAME 文系 理系 芸術 運動 雑学) is baked into the
+  status table Takumi shows over the phone (NAME 文系 理系 芸術 運動 雑学) is baked into the
   notebook background: 8-bit 128x128 image records, four side by side per
   binder page, two pages (Disc 2 r23380:440 r23381:1900 r23382:496
   r23382:1308 and r23384:916 r23385:772 r23385:1388 r23386:128; same
