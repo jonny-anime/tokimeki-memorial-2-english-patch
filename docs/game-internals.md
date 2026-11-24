@@ -862,8 +862,20 @@ for the name-entry buttons (save9):
   FOUL!, Ready / Set bubbles, "Press X now to go back") and
   `tools/art/botaoshi.py` (VICTORY / DEFEAT / DRAW, the team-setup sheet:
   tactics, abbreviations, stats, Team / Solo). Copies on Discs 2 and 4 are
-  found by content. The two instruction boards are sprite atlases whose
-  layout is not known yet; they stay Japanese.
+  found by content.
+- **100 m instruction board (`tools/art/dash_board.py`).** The board is not
+  one picture but two 8-bit 128x128 atlases (r59362:824 and r59365:1384 on
+  Disc 1, VRAM 640,384 / 704,384) whose strips the game places on screen at
+  fixed offsets. The layout was recovered by matching 8x8 tiles of both
+  textures against a save-state framebuffer (pixel-equality structure plus
+  consistent colours); each strip is screen = texture + offset. Some texture
+  rows are drawn in two places (e.g. the right half of lines 1-2 and the top
+  of another strip), so the script refuses to write any pixel that is shown
+  twice or not shown at all, and lays the English out letter by letter
+  through the strip table. Everything but paper index 105 is text (104 is
+  part of the glyph outlines); R rows 46-49 are frame graphics and stay.
+  The Bo-Taoshi board (r60569-r60577) is presumably the same scheme and is
+  still Japanese.
 - **Inserted names and honorifics (`tools/strpack.py`, experiment 24).**
   `{char:NN}` (engine 0x800E3030) copies a name from the table at 0x80111588
   (3 pointers per character: surname, given name, nickname; which one, and

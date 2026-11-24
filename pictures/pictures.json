@@ -318,5 +318,23 @@
    "records"
   ],
   "what": "Bo-Taoshi team setup: tactics 守備崩し 突撃 回り込み 迎撃 区域防御 壁 旗持ち (Breach, Charge, Flank, Block, Zone D, Wall, Pole) with abbreviations, 力 素早さ 耐久力 (Pow, Speed, Stamina), 全体表示 / 個人表示 (Team, Solo). Disc 1 r60581:792; Disc 2 r291254:792; Disc 4 r292921:792. Made with tools/art/botaoshi.py"
+ },
+ "pic-f8b6a2bcec": {
+  "png": "dash_board_L.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash instruction board, left atlas (title 100m走 and the left half of the rule lines). Disc 1 r59362:824; Disc 2 r284536:824; Disc 4 r286203:824. Made with tools/art/dash_board.py together with dash_board_R.png"
+ },
+ "pic-b21ca70ef2": {
+  "png": "dash_board_R.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash instruction board, right atlas (the rest of the rule lines, plus frame pieces that must stay). Disc 1 r59365:1384; Disc 2 r284539:1384; Disc 4 r286206:1384. Made with tools/art/dash_board.py"
  }
 }

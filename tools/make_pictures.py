@@ -20,12 +20,17 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract_scripts as X  # noqa: E402
 import pictures  # noqa: E402
-from art import botaoshi, dash, date_tiles, festival, file_select, name_buttons, phone_stats, stat_labels, title_menu  # noqa: E402
+from art import botaoshi, dash, dash_board, date_tiles, festival, file_select, name_buttons, phone_stats, stat_labels, title_menu  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pictures")
 
 
 def recipes(get):
+    def board(memo={}):
+        if "b" not in memo:
+            memo["b"] = dash_board.apply(get(1, "r59362:824", 128, 8), get(1, "r59365:1384", 128, 8))
+        return memo["b"]
+
     """{png name: function() -> indices}; get(disc, chunk) reads an original."""
     def stats():
         return stat_labels.apply(get(2, "966:1472"))
@@ -75,6 +80,8 @@ def recipes(get):
         "dash_ready.png": lambda: dash.bubbles(get(1, "r59349:752"), "r59349:752"),
         "dash_set.png": lambda: dash.bubbles(get(1, "r59353:4"), "r59353:4"),
         "dash_back.png": lambda: dash.back(get(1, "r59371:224", 128, 8)),
+        "dash_board_L.png": lambda: board()[0],
+        "dash_board_R.png": lambda: board()[1],
         "botaoshi_results.png": lambda: botaoshi.results(get(1, "r60621:624"), "r60621:624"),
         "botaoshi_draw.png": lambda: botaoshi.results(get(1, "r60622:392"), "r60622:392"),
         "botaoshi_setup.png": lambda: botaoshi.setup(get(1, "r60581:792")),
