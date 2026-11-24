@@ -20,7 +20,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract_scripts as X  # noqa: E402
 import pictures  # noqa: E402
-from art import date_tiles, file_select, name_buttons, phone_stats, stat_labels, title_menu  # noqa: E402
+from art import date_tiles, festival, file_select, name_buttons, phone_stats, stat_labels, title_menu  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pictures")
 
@@ -59,6 +59,16 @@ def recipes(get):
         "phone_stats_b1.png": phone("b", 1),
         "phone_stats_b2.png": phone("b", 2),
         "phone_stats_b3.png": phone("b", 3),
+        "katanuki_names_1.png": lambda: festival.names(get(1, "r61266:740"), "r61266:740"),
+        "katanuki_names_2.png": lambda: festival.names(get(1, "r61267:552"), "r61267:552"),
+        "katanuki_names_3.png": lambda: festival.names(get(1, "r61268:168"), "r61268:168"),
+        "katanuki_gauge.png": lambda: festival.gauge(get(1, "r61268:2016")),
+        "katanuki_stamp.png": lambda: festival.stamp(get(1, "r61270:484")),
+        "katanuki_result.png": lambda: festival.big(get(1, "r61270:1744"), "r61270:1744"),
+        "katanuki_timeup.png": lambda: festival.big(get(1, "r61272:1964"), "r61272:1964"),
+        "katanuki_shout.png": lambda: festival.shout(get(1, "r61430:896")),
+        "goldfish_results.png": lambda: festival.results(get(1, "s62269:348")),
+        "goldfish_counter.png": lambda: festival.counter(get(1, "s62270:372")),
     }
 
 

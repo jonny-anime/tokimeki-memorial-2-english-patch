@@ -143,5 +143,99 @@
    "records"
   ],
   "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page b, piece 4 of 4; 8-bit image record in OV1 (Disc 2 r23386:128; same on Discs 3-5). Made with tools/art/phone_stats.py"
+ },
+ "pic-a479066896": {
+  "png": "katanuki_names_1.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki shape names ペンギンくん りっぱな戦闘機 忠犬はちこう ドコデモ非常口 (Penguin, Fighter, Hachiko, Exit Sign) and the 折る / 続ける buttons (Break, Continue). Disc 1 r61266:740, Disc 2 r291927:740, Disc 4 r293594:740. Made with tools/art/festival.py"
+ },
+ "pic-0e9b3e5391": {
+  "png": "katanuki_names_2.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki shape names 明るいネコ 大いなる遺産 (Happy Cat, Moai) and silhouettes. Disc 1 r61267:552, Disc 2 r291928:552, Disc 4 r293595:552. Made with tools/art/festival.py"
+ },
+ "pic-4117decd0f": {
+  "png": "katanuki_names_3.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki shape names 海産物レプリカ なりきりセット (Dolphin, Kung Fu) and silhouettes. Disc 1 r61268:168, Disc 2 r291929:168, Disc 4 r293596:168. Made with tools/art/festival.py"
+ },
+ "pic-a6e17de0ca": {
+  "png": "katanuki_gauge.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki power gauge 強 / 弱 (Hi, Lo) and 景品ゲット (PRIZE GET!). Disc 1 r61268:2016, Disc 2 r291929:2016, Disc 4 r293596:2016. Made with tools/art/festival.py"
+ },
+ "pic-da3b4daeb2": {
+  "png": "katanuki_stamp.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki 済 stamp (OK) and the tilted 景品 tag (PRIZE). Disc 1 r61270:484, Disc 2 r291931:484, Disc 4 r293598:484. Made with tools/art/festival.py"
+ },
+ "pic-2fcd3794d7": {
+  "png": "katanuki_result.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki 成功 / 失敗 (SUCCESS, FAILED). Disc 1 r61270:1744, Disc 2 r291931:1744, Disc 4 r293598:1744. Made with tools/art/festival.py"
+ },
+ "pic-d4e71390cb": {
+  "png": "katanuki_timeup.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki 時間切れ (TIME UP!). Disc 1 r61272:1964, Disc 2 r291933:1964, Disc 4 r293600:1964. Made with tools/art/festival.py"
+ },
+ "pic-2c3f86825a": {
+  "png": "katanuki_shout.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki kung-fu shout アチョーッ (HWAAAH!). Disc 1 r61430:896, Disc 2 r292091:896, Disc 4 r293758:896. Made with tools/art/festival.py"
+ },
+ "pic-3a03677038": {
+  "png": "goldfish_results.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "s62269:348",
+   "s292930:348",
+   "s294597:348"
+  ],
+  "what": "Goldfish Scoop 本日の結果 (Today's Results). Disc 1 s62269:348, Disc 2 s292930:348, Disc 4 s294597:348. Made with tools/art/festival.py"
+ },
+ "pic-ce7ef2327a": {
+  "png": "goldfish_counter.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "s62270:372",
+   "s292931:372",
+   "s294598:372"
+  ],
+  "what": "Goldfish Scoop 匹 (fish) and the 耐久 / 力 gauge labels (Poi, HP). Disc 1 s62270:372, Disc 2 s292931:372, Disc 4 s294598:372. Made with tools/art/festival.py"
  }
 }

@@ -850,6 +850,14 @@ for the name-entry buttons (save9):
   outline on 0xD8 paper, rows 8-21; `tools/art/phone_stats.py` draws
   Lit. Sci. Art Sports Trivia the same way (6 records patched, on screen
   pending). "NAME" is already English.
+- **Festival minigames (Katanuki, Goldfish Scoop).** Their labels are 4-bit
+  pictures in the resources after the modules (Disc 1 r61266:740 ...
+  r61430:896, streams s62269:348 / s62270:372; byte-identical copies on Discs
+  2 and 4). `tools/art/festival.py` redraws the shape names, Break /
+  Continue, Hi / Lo, PRIZE GET!, the OK stamp, SUCCESS / FAILED, TIME UP!,
+  the kung-fu shout, Today's Results, "fish" and the Poi / HP gauge labels
+  (10 pictures; on screen pending). The other minigames' picture text is
+  listed in the project notes (`tm2-minigame-pictures`).
 - **Inserted names and honorifics (`tools/strpack.py`, experiment 24).**
   `{char:NN}` (engine 0x800E3030) copies a name from the table at 0x80111588
   (3 pointers per character: surname, given name, nickname; which one, and
