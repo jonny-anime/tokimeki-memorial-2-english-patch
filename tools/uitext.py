@@ -65,10 +65,38 @@ EXTRA_MODULES = {"SLPM_863.55": [
     ("ALBUM", 71655 * 2048, 0x800C0000, 32 * 2048),      # album data: messages, names
     ("ENDLIST", 134899 * 2048, 0x800C0000, 56 * 2048),   # the list of endings
     ("EVENTS", 73672 * 2048, 0x800C0000, 76 * 2048)]}    # event titles
-# Not taken yet: the minigame modules at sectors 60331, 60955 and 62927.
-# Their text is not reached through pointers the way this scanner expects.
-# (The small scripts inside the modules at 60955 and 62106 are handled by
-# tools/minigames.py.)
+# Not taken yet: the minigame modules at sectors 60331 and 62927.
+# The two festival minigame modules (resource table entries 107 and 103,
+# loaded at 0x800C0000; Discs 1, 2 and 4): a copy of the {char:NN} name table
+# (rewritten by tools/strpack.py), the result screen, and in entry 107 the
+# die-cutting shapes' hints. The scripts inside them are tools/minigames.py's.
+FESTA_MODULES = {"SLPM_863.55": [("FESTA1", 60955, 42), ("FESTA2", 62106, 58)],
+                 "SLPM_863.56": [("FESTA1", 291616, 42), ("FESTA2", 292767, 58)],
+                 "SLPM_863.58": [("FESTA1", 293283, 42), ("FESTA2", 294434, 58)]}
+# The hints: records of 3 lines x 47 bytes (text + NUL, zero-padded), read as
+# base + 141 * n + 47 * line into a 24 x 3 window (FESTA1 0x800C5D5C, Disc 1).
+HINT_LINE, HINT_LINES = 47, 3
+
+
+def festa_hints(D, B, refs):
+    """[(module offset, text, bytes, field)] of the hint lines in FESTA1 bytes
+    D, found as the referenced address where records of 141 bytes all open
+    with 「 (Disc 1: 0x800D38B0; Discs 2 and 4: 0x800D38E0)."""
+    rec = HINT_LINE * HINT_LINES
+    for t in sorted(refs):
+        o, n = t - B, 0
+        while D[o + rec * n:o + rec * n + 2] == "「".encode("cp932"):
+            n += 1
+        if n < 4:
+            continue
+        out = []
+        for k in range(n * HINT_LINES):
+            f = o + HINT_LINE * k
+            s = D[f:f + HINT_LINE].split(b"\0")[0]
+            if s:
+                out.append((f, s.decode("cp932"), len(s), HINT_LINE))
+        return out
+    return []
 
 
 def _plain_japanese(t):
@@ -130,6 +158,7 @@ def modules(data, path):
     if name in GRAD_MODULE:
         mods.append(("GRAD",) + GRAD_MODULE[name])
     mods += EXTRA_MODULES.get(name, [])
+    mods += [(m, sec * 2048, 0x800C0000, n * 2048) for m, sec, n in FESTA_MODULES.get(name, [])]
     return mods
 
 
@@ -196,6 +225,13 @@ def scan(data, path):
             cand = [c for c in cand if any(lo <= B + c[0] < hi for lo, hi in GRAD_TEXT)]
         if any(name == m[0] for v in EXTRA_MODULES.values() for m in v):
             cand = [c for c in cand if _plain_japanese(c[1])]
+        hints = []
+        if name.startswith("FESTA"):
+            cand = [c for c in cand if _plain_japanese(c[1])]
+            hints = festa_hints(D, B, refs) if name == "FESTA1" else []
+            if hints:
+                lo, hi = hints[0][0], hints[-1][0] + HINT_LINE
+                cand = [c for c in cand if not lo <= c[0] < hi]
         take = {st for st, t, n, f in cand if refs.get(B + st)}
         starts = [st for st, t, n, f in cand]
         texts = {st: t for st, t, n, f in cand}
@@ -218,7 +254,8 @@ def scan(data, path):
                         for st in grp:
                             fixed[st] = len(texts[st])
             i = j if j > i + 1 else i + 1
-        for st, t, n, f in cand:
+        take.update(h[0] for h in hints)
+        for st, t, n, f in cand + hints:
             if st not in take:
                 continue
             if name == "EXE" and B + st < 0x80016000:

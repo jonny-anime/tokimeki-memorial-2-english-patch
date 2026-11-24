@@ -15,6 +15,8 @@ only touched when its strings and references are exactly as expected.
 """
 import struct
 
+FESTA_NAMES = ("メイ様 メイ 伊集院 マネージャー 楓子 佐倉 花桜梨 八重 会長 ほむら 赤井 みほぴょん 美帆 白雪 "
+               "茜ちん 茜 一文字 ゆっきー 美幸 寿 琴子 水無月 光 陽ノ下 華澄 麻生 麻生先生 華澄先生 さん ちゃん").split()
 # (module, first address, end address, the strings expected there, in order)
 BLOCKS = [
     ("ENGINE", 0x800C132C, 0x800C1424,       # {char:NN}: table at 0x80111588 (surname, given, nickname)
@@ -26,7 +28,12 @@ BLOCKS = [
      "すみれ 真帆 メイ 楓子 花桜梨 ほむら 美帆 茜 美幸 琴子 光 華澄".split()),
     ("OV1", 0x8013DE38, 0x8013DE9C,          # phone book surnames, lui + addiu in the code
      "陽ノ下 水無月 寿 一文字 白雪 赤井 八重 佐倉 伊集院 麻生 坂城 穂刈".split()),
+    # the festival minigame modules' own copies of the {char:NN} names
+    # (Discs 1, 2 and 4; pointer tables follow them)
+    ("FESTA1", 0x800C0004, 0x800C0104, FESTA_NAMES),
+    ("FESTA2", 0x800C0198, 0x800C0298, FESTA_NAMES),
 ]
+OPTIONAL = {"FESTA1", "FESTA2"}             # only on some discs: no note when absent
 NONE = "{none}"
 
 
@@ -137,7 +144,8 @@ def apply(data, path, ui, pre):
     for block in BLOCKS:
         mod, lo, hi, _ = block
         if mod not in mods:
-            notes.append("%s %#x: module not on this disc" % (mod, lo))
+            if mod not in OPTIONAL:
+                notes.append("%s %#x: module not on this disc" % (mod, lo))
             continue
         off, B, size = mods[mod]
         M = data[off:off + size]

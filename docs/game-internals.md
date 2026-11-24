@@ -1038,6 +1038,21 @@ Whether the letter pairs show correctly there is **not yet seen on screen**.
 the jumps and pads with `FF`; a script whose English is longer than its
 room stays Japanese. Scenes `G_MINIGAME1`/`G_MINIGAME2` (packed).
 
+**Other text in the modules (`tools/uitext.py` FESTA1/FESTA2, `tools/strpack.py`).**
+Plain Shift-JIS, outside the scripts, all now in `menus.json` (on screen pending):
+
+- A copy of the engine's `{char:NN}` name table at 0x800C0004 (entry 107) and
+  0x800C0198 (entry 103), 8-byte fields followed by pointer tables. Repacked
+  by `strpack` like the engine's (34 and 33 references).
+- The result screen: もう一度プレイしますか？ / はい / いいえ / 所要時間 / パスワード
+  (所要時間 only in entry 107 on Disc 1), reached by `lui` + `addiu`.
+- Entry 107: the die-cutting shapes' hints, 8 records of 141 bytes = 3 lines
+  x 47 bytes (text + NUL), at 0x800D38B0 on Disc 1 and 0x800D38E0 on Discs 2
+  and 4. The code reads base + 141 * n + 47 * line and writes each line into
+  a window set up at 0x800C5D5C as 24 columns x 3 rows (the window routine
+  0x800C0A9C stores 2-byte codes in a cell grid, 0x0A = new line). English:
+  up to 46 bytes per line; only lines that hold Japanese are offered.
+
 Still open: a second section in scene `G336000` (Disc 2 sector 253519,
 offset 0x1D3, 8 lines, 4 of them not in the translation files) and one
 script line in the exam module (Disc 1 sector 2414 + 0x517); how either is
