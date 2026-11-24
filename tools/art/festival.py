@@ -49,6 +49,7 @@ def ttf(text, w, h, size):
 
 
 def put(px, m, top, left):
+    top, left = max(0, top), max(0, left)
     g = np.zeros(px.shape, bool)
     g[top:top + m.shape[0], left:left + m.shape[1]] = m
     return g

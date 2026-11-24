@@ -237,5 +237,86 @@
    "s294598:372"
   ],
   "what": "Goldfish Scoop 匹 (fish) and the 耐久 / 力 gauge labels (Poi, HP). Disc 1 s62270:372, Disc 2 s292931:372, Disc 4 s294598:372. Made with tools/art/festival.py"
+ },
+ "pic-79eb307a1e": {
+  "png": "dash_places_12.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash 1位 / 2位 (1st, 2nd). Disc 1 r59359:432; Disc 2 r284533:432 r285860:1264; Disc 4 r286200:432 r287527:1264. Made with tools/art/dash.py"
+ },
+ "pic-be21b6f85f": {
+  "png": "dash_places_34.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash 3位 / 4位 (3rd, 4th). Disc 1 r59359:1832; Disc 2 r284533:1832 r285861:616; Disc 4 r286200:1832 r287528:616. Made with tools/art/dash.py"
+ },
+ "pic-b05ff581ae": {
+  "png": "dash_verdicts.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash 失格 / 反則 (DISQUALIFIED, FOUL!). Disc 1 r59360:1436; Disc 2 r284534:1436 r285862:220; Disc 4 r286201:1436 r287529:220. Made with tools/art/dash.py"
+ },
+ "pic-e691a6d552": {
+  "png": "dash_ready.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash starter's bubble いちについて (Ready). Disc 1 r59349:752; Disc 2 r284523:752; Disc 4 r286190:752. Made with tools/art/dash.py"
+ },
+ "pic-08af563c09": {
+  "png": "dash_set.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash starter's bubble よーい (Set). Disc 1 r59353:4; Disc 2 r284527:4; Disc 4 r286194:4. Made with tools/art/dash.py"
+ },
+ "pic-74f0361db0": {
+  "png": "dash_back.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash ※今なら×ボタンで前に戻ります (Press X now to go back); two framed rows drawn side by side. Disc 1 r59371:224; Disc 2 r284545:224; Disc 4 r286212:224. Made with tools/art/dash.py"
+ },
+ "pic-6eae9d47fb": {
+  "png": "botaoshi_results.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Bo-Taoshi 勝利 / 敗北 (VICTORY, DEFEAT). Disc 1 r60621:624; Disc 2 r291294:624; Disc 4 r292961:624. Made with tools/art/botaoshi.py"
+ },
+ "pic-a7c30434e2": {
+  "png": "botaoshi_draw.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Bo-Taoshi 引き分け (DRAW). Disc 1 r60622:392; Disc 2 r291295:392; Disc 4 r292962:392. Made with tools/art/botaoshi.py"
+ },
+ "pic-f88ba8f963": {
+  "png": "botaoshi_setup.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Bo-Taoshi team setup: tactics 守備崩し 突撃 回り込み 迎撃 区域防御 壁 旗持ち (Breach, Charge, Flank, Block, Zone D, Wall, Pole) with abbreviations, 力 素早さ 耐久力 (Pow, Speed, Stamina), 全体表示 / 個人表示 (Team, Solo). Disc 1 r60581:792; Disc 2 r291254:792; Disc 4 r292921:792. Made with tools/art/botaoshi.py"
  }
 }

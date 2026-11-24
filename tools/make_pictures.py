@@ -20,7 +20,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract_scripts as X  # noqa: E402
 import pictures  # noqa: E402
-from art import date_tiles, festival, file_select, name_buttons, phone_stats, stat_labels, title_menu  # noqa: E402
+from art import botaoshi, dash, date_tiles, festival, file_select, name_buttons, phone_stats, stat_labels, title_menu  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pictures")
 
@@ -69,6 +69,15 @@ def recipes(get):
         "katanuki_shout.png": lambda: festival.shout(get(1, "r61430:896")),
         "goldfish_results.png": lambda: festival.results(get(1, "s62269:348")),
         "goldfish_counter.png": lambda: festival.counter(get(1, "s62270:372")),
+        "dash_places_12.png": lambda: dash.places(get(1, "r59359:432"), "r59359:432"),
+        "dash_places_34.png": lambda: dash.places(get(1, "r59359:1832"), "r59359:1832"),
+        "dash_verdicts.png": lambda: dash.verdicts(get(1, "r59360:1436")),
+        "dash_ready.png": lambda: dash.bubbles(get(1, "r59349:752"), "r59349:752"),
+        "dash_set.png": lambda: dash.bubbles(get(1, "r59353:4"), "r59353:4"),
+        "dash_back.png": lambda: dash.back(get(1, "r59371:224", 128, 8)),
+        "botaoshi_results.png": lambda: botaoshi.results(get(1, "r60621:624"), "r60621:624"),
+        "botaoshi_draw.png": lambda: botaoshi.results(get(1, "r60622:392"), "r60622:392"),
+        "botaoshi_setup.png": lambda: botaoshi.setup(get(1, "r60581:792")),
     }
 
 

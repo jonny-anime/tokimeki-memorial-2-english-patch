@@ -858,6 +858,12 @@ for the name-entry buttons (save9):
   the kung-fu shout, Today's Results, "fish" and the Poi / HP gauge labels
   (10 pictures; on screen pending). The other minigames' picture text is
   listed in the project notes (`tm2-minigame-pictures`).
+- **100 m dash and Bo-Taoshi.** `tools/art/dash.py` (1st-4th, DISQUALIFIED /
+  FOUL!, Ready / Set bubbles, "Press X now to go back") and
+  `tools/art/botaoshi.py` (VICTORY / DEFEAT / DRAW, the team-setup sheet:
+  tactics, abbreviations, stats, Team / Solo). Copies on Discs 2 and 4 are
+  found by content. The two instruction boards are sprite atlases whose
+  layout is not known yet; they stay Japanese.
 - **Inserted names and honorifics (`tools/strpack.py`, experiment 24).**
   `{char:NN}` (engine 0x800E3030) copies a name from the table at 0x80111588
   (3 pointers per character: surname, given name, nickname; which one, and
