@@ -336,5 +336,25 @@
    "records"
   ],
   "what": "100 m dash instruction board, right atlas (the rest of the rule lines, plus frame pieces that must stay). Disc 1 r59365:1384; Disc 2 r284539:1384; Disc 4 r286206:1384. Made with tools/art/dash_board.py"
+ },
+ "pic-90ba6bd583": {
+  "png": "battle_sheet.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "s277029:512",
+   "s277116:1152",
+   "s280580:736",
+   "s280710:928",
+   "s280790:512",
+   "s280877:1152",
+   "s280968:1080",
+   "s278441:512",
+   "s278558:1152",
+   "s275631:512",
+   "s275728:356",
+   "s275827:1152"
+  ],
+  "what": "Bancho battles (Discs 2-5): the 128x128 sheet with the command box items (攻撃 魔術 究極奥義 奥義 防御 逃げ), the magic menu's spell names, the small window headers (コマンド マジック ターゲット アイテム ネーム レベル), digits and hand cursors. Header-less lz1 streams in the battle data before the encounter packages (Disc 2: 2 copies; Disc 3: 5; Disc 4: 2; Disc 5: 3), VRAM (960,256)"
  }
 }

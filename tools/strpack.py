@@ -32,8 +32,14 @@ BLOCKS = [
     # (Discs 1, 2 and 4; pointer tables follow them)
     ("FESTA1", 0x800C0004, 0x800C0104, FESTA_NAMES),
     ("FESTA2", 0x800C0198, 0x800C0298, FESTA_NAMES),
+    # the bancho battle module's name labels (Discs 2-5), each "0<name>0"
+    # (the 0s centre it); 38 pointer words and 2 lui + addiu reach them
+    ("BANCHO", 0x800C1A54, 0x800C1B8C,
+     ["0%s0" % n for n in "主人公 純 匠 九段下 野咲 伊集院 佐倉 八重 赤井 白雪 一文字 寿 水無月 陽ノ下 麻生 "
+      "マングース 虚無僧 マタギ 不良 穂刈 坂城 ハブロード 鹿グレート キラーヒグマ 総番長 ？？？ 秋葉 四ッ谷 桜田門".split()]),
 ]
-OPTIONAL = {"FESTA1", "FESTA2"}             # only on some discs: no note when absent
+OPTIONAL = {"FESTA1", "FESTA2", "BANCHO"}   # only on some discs: no note when absent
+WRAP = {"BANCHO": b"0"}                     # written around each string, not translated
 NONE = "{none}"
 
 
@@ -91,9 +97,11 @@ def plan(M, B, block, en):
             reserve.add(t)                  # an empty string: keep it where it is
     # new strings, packed
     body, where, seen = bytearray(), {}, {}
+    w = WRAP.get(mod, b"")
     for (a, s), t in zip(S, texts):
-        e = en(t)
-        b = s if e is None else (b"" if e == NONE else uitext.encode(e, t))
+        inner = t[len(w):len(t) - len(w)] if w else t
+        e = en(inner)
+        b = s if e is None else w + (b"" if e == NONE else uitext.encode(e, inner)) + w
         if b in seen:
             where[a] = seen[b]
             continue
@@ -138,11 +146,13 @@ def apply(data, path, ui, pre):
     import hashlib
     mods = {name: (off, B, size) for name, off, B, size in uitext.modules(data, path)}
 
-    def en(ja):
-        return ui.get("ui-" + hashlib.sha1(ja.encode("utf-8")).hexdigest()[:10])
     done, notes = [], []
     for block in BLOCKS:
         mod, lo, hi, _ = block
+        prefix = "BANCHO:" if mod == "BANCHO" else ""   # the battle module's own ids (uitext.UIString.id)
+
+        def en(ja, prefix=prefix):
+            return ui.get("ui-" + hashlib.sha1((prefix + ja).encode("utf-8")).hexdigest()[:10])
         if mod not in mods:
             if mod not in OPTIONAL:
                 notes.append("%s %#x: module not on this disc" % (mod, lo))

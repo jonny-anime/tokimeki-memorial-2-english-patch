@@ -84,6 +84,14 @@ BANCHO_MODULE = {"SLPM_863.56": 276616, "SLPM_863.57": 280191,
                  "SLPM_863.58": 278028, "SLPM_863.59": 275218}
 BANCHO_SIZE = 97 * 2048
 BANCHO_SKIP = {0x800C01C8}          # "Ｏ沢　": the debug menu's default hero name
+# Each fight also loads an encounter package (code, data, the fight's own
+# lines, then sound) to 0x80164000 from an archive after the module. The
+# packages start with u32 id, u32 n, then n x (u32 pointer, u32 value); their
+# lines are reached through pointer words in message records near the end of
+# the package's data (seen in a save state: record 0x80170B30 -> 0x801640B0).
+BPKG_ADDR = 0x80164000
+BPKG_SCAN = 9000                    # sectors searched after the module
+BPKG_MAX = 200                      # sectors of a package searched for text
 BANCHO_STR = re.compile(rb"(0?)((?:" + SJ + rb"|\n|P)+)\1\x00")
 # The hints: records of 3 lines x 47 bytes (text + NUL, zero-padded), read as
 # base + 141 * n + 47 * line into a 24 x 3 window (FESTA1 0x800C5D5C, Disc 1).
@@ -147,7 +155,8 @@ class UIString:
         """Same text, same id, whatever its padding or place. The battle
         module's strings get ids of their own: its fields are small and fixed,
         while the same names elsewhere sit in tables the builder repacks."""
-        key = ("BANCHO:" if self.module == "BANCHO" else "") + self.text
+        battle = self.module == "BANCHO" or self.module.startswith("BPKG")
+        key = ("BANCHO:" if battle else "") + self.text
         return "ui-" + hashlib.sha1(key.encode("utf-8")).hexdigest()[:10]
 
     @property
@@ -177,7 +186,26 @@ def modules(data, path):
     mods += [(m, sec * 2048, 0x800C0000, n * 2048) for m, sec, n in FESTA_MODULES.get(name, [])]
     if name in BANCHO_MODULE:
         mods.append(("BANCHO", BANCHO_MODULE[name] * 2048, 0x800C0000, BANCHO_SIZE))
+        mods += battle_packages(data, BANCHO_MODULE[name] + BANCHO_SIZE // 2048)
     return mods
+
+
+def battle_packages(data, start):
+    """The bancho fights' encounter packages: [("BPKG<id>", offset, address, size)]."""
+    found = []
+    for sec in range(start, min(start + BPKG_SCAN, len(data) // 2048)):
+        o = sec * 2048
+        pid, n = struct.unpack_from("<II", data, o)
+        if not (90 <= pid <= 200 and 1 <= n <= 16):
+            continue
+        ptrs = [struct.unpack_from("<I", data, o + 8 + 8 * k)[0] for k in range(n)]
+        if all(p == 0 or BPKG_ADDR + 0x80 <= p < 0x80200000 for p in ptrs) and any(ptrs):
+            found.append((sec, pid))
+    out = []
+    for i, (sec, pid) in enumerate(found):
+        end = found[i + 1][0] if i + 1 < len(found) else sec + BPKG_MAX
+        out.append(("BPKG%d" % pid, sec * 2048, BPKG_ADDR, min(end - sec, BPKG_MAX) * 2048))
+    return out
 
 
 def _refs(D, B):
@@ -233,8 +261,9 @@ def _bancho_candidates(D, B, refs):
             t = m.group(2).decode("cp932")
         except UnicodeDecodeError:
             continue
-        if not _plain_japanese(t.replace("P", "")):
-            continue
+        bare = t.replace("P", "")
+        if not (_plain_japanese(bare) or m.group(1) and _plain_japanese(bare * 2)):
+            continue                       # (a wrapped label may be one character: 0純0)
         yield st, t.replace("P", "{P}"), len(m.group(2)), field_end - st, m.group(1)
 
 
@@ -250,7 +279,7 @@ def scan(data, path):
         else:
             D = data[off:off + size]
         refs = _refs(D[:len(D) // 4 * 4], B)
-        if name == "BANCHO":
+        if name == "BANCHO" or name.startswith("BPKG"):
             for st, t, n, f, wrap in _bancho_candidates(D, B, refs):
                 u = UIString(name, off + st, B + st, t, n, f)
                 u.wrap = wrap
