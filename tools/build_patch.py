@@ -379,6 +379,7 @@ def main(argv):
     if os.path.exists(cue):
         txt = open(cue).read().replace(os.path.basename(src), os.path.basename(dst))
         open(os.path.splitext(dst)[0] + ".cue", "w").write(txt)
+    exe_patched = exe
     if exe:
         name, secs = glyphpatch.patch_image(dst)
         print("EXE %s patched (sectors %s)" % (name, secs))
@@ -390,6 +391,18 @@ def main(argv):
         exe = cdimage.read_user_data(f, elba, -(-esize // 2048))
     bld = Builder(data, GR.find_groups(data), OV.find(data, exe))
     bld.force_move = force
+    with open(src, "rb") as f:
+        exe_name = glyphpatch.find_exe(f)[0]
+    if exe_patched and exe_name in uitext.BANCHO_MODULE:
+        # the bancho battle module gets its glyphs from the BIOS-font wrapper:
+        # point that call at the patched EXE's battle font entry (letter pairs)
+        b_off = uitext.BANCHO_MODULE[exe_name] * 2048
+        b_old = data[b_off:b_off + uitext.BANCHO_SIZE]
+        b_new, n_hook = glyphpatch.battle_hook(b_old)
+        for i in range(0, len(b_old), 4):
+            if b_old[i:i + 4] != b_new[i:i + 4]:
+                bld.pre(b_off + i, b_new[i:i + 4])
+        print("battle module font calls redirected: %d" % n_hook)
     n_ui = 0
     if ui:          # menu/system text and place names, in place, before scenes are rebuilt
         for u in uitext.scan(data, src) + uitext.scene_places(data, blocks):
@@ -404,7 +417,7 @@ def main(argv):
                     u.id, u.where, ui[u.id], len(b), u.max_bytes,
                     " (the game draws %d cells there)" % u.cells if u.cells else ""))
                 continue
-            body = b + b"\0" * (u.field - len(b))
+            body = u.wrap + b + u.wrap + b"\0" * (u.field - len(b) - 2 * len(u.wrap))
             if u.obf:                              # the EVS module is stored + 0x64
                 body = bytes((x + u.obf) & 0xFF for x in body)
             bld.pre(u.off, body)

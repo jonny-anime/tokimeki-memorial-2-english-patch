@@ -73,6 +73,18 @@ EXTRA_MODULES = {"SLPM_863.55": [
 FESTA_MODULES = {"SLPM_863.55": [("FESTA1", 60955, 42), ("FESTA2", 62106, 58)],
                  "SLPM_863.56": [("FESTA1", 291616, 42), ("FESTA2", 292767, 58)],
                  "SLPM_863.58": [("FESTA1", 293283, 42), ("FESTA2", 294434, 58)]}
+# The bancho battle module (resource table entry 102 on Discs 2-5, loaded at
+# 0x800C0000; 97 sectors, then a pBAV sound bank). Its own text: move, spell
+# and name labels stored as "0<text>0" (the 0s centre the text in the battle
+# window: seen on screen, 0ブリザゴ0 shown as 9 blank cells + ブリザゴ), item
+# names, the girls' cheer lines, battle messages. An ASCII P stands for the
+# hero's name (P「…, Pが負けた): {P} in the translation files. Every string is
+# reached by a pointer or lui + addiu. docs/game-internals.md section 18.
+BANCHO_MODULE = {"SLPM_863.56": 276616, "SLPM_863.57": 280191,
+                 "SLPM_863.58": 278028, "SLPM_863.59": 275218}
+BANCHO_SIZE = 97 * 2048
+BANCHO_SKIP = {0x800C01C8}          # "Ｏ沢　": the debug menu's default hero name
+BANCHO_STR = re.compile(rb"(0?)((?:" + SJ + rb"|\n|P)+)\1\x00")
 # The hints: records of 3 lines x 47 bytes (text + NUL, zero-padded), read as
 # base + 141 * n + 47 * line into a 24 x 3 window (FESTA1 0x800C5D5C, Disc 1).
 HINT_LINE, HINT_LINES = 47, 3
@@ -118,10 +130,11 @@ class UIString:
         self.count_off = None      # scene place records: disc offset of the character count
         self.cells = None          # fixed-width tables: the game draws exactly this many cells
         self.obf = 0               # added to every byte written (the EVS module is stored +0x64)
+        self.wrap = b""            # written before and after the text (the battle module's "0")
 
     @property
     def max_bytes(self):
-        n = self.field - 1
+        n = self.field - 1 - 2 * len(self.wrap)
         return min(n, 2 * self.cells) if self.cells else n
 
     @property
@@ -131,8 +144,11 @@ class UIString:
 
     @property
     def id(self):
-        """Same text, same id, whatever its padding or place."""
-        return "ui-" + hashlib.sha1(self.text.encode("utf-8")).hexdigest()[:10]
+        """Same text, same id, whatever its padding or place. The battle
+        module's strings get ids of their own: its fields are small and fixed,
+        while the same names elsewhere sit in tables the builder repacks."""
+        key = ("BANCHO:" if self.module == "BANCHO" else "") + self.text
+        return "ui-" + hashlib.sha1(key.encode("utf-8")).hexdigest()[:10]
 
     @property
     def where(self):
@@ -159,6 +175,8 @@ def modules(data, path):
         mods.append(("GRAD",) + GRAD_MODULE[name])
     mods += EXTRA_MODULES.get(name, [])
     mods += [(m, sec * 2048, 0x800C0000, n * 2048) for m, sec, n in FESTA_MODULES.get(name, [])]
+    if name in BANCHO_MODULE:
+        mods.append(("BANCHO", BANCHO_MODULE[name] * 2048, 0x800C0000, BANCHO_SIZE))
     return mods
 
 
@@ -202,6 +220,24 @@ def _candidates(D, B, refs=None):
         yield st, t, len(s), field_end - st
 
 
+def _bancho_candidates(D, B, refs):
+    """The battle module's strings: (start, text, bytes of text, field, wrap)."""
+    for m in BANCHO_STR.finditer(D):
+        st, e = m.start(), m.end()
+        if st % 4 or not refs.get(B + st) or B + st in BANCHO_SKIP:
+            continue
+        field_end = (e + 3) & ~3
+        if D[e:field_end].strip(b"\0"):
+            field_end = e
+        try:
+            t = m.group(2).decode("cp932")
+        except UnicodeDecodeError:
+            continue
+        if not _plain_japanese(t.replace("P", "")):
+            continue
+        yield st, t.replace("P", "{P}"), len(m.group(2)), field_end - st, m.group(1)
+
+
 def scan(data, path):
     """Strings the code points at, plus tables: runs of 4 or more strings at a
     constant stride (name lists indexed by number, e.g. the phone book)."""
@@ -214,6 +250,12 @@ def scan(data, path):
         else:
             D = data[off:off + size]
         refs = _refs(D[:len(D) // 4 * 4], B)
+        if name == "BANCHO":
+            for st, t, n, f, wrap in _bancho_candidates(D, B, refs):
+                u = UIString(name, off + st, B + st, t, n, f)
+                u.wrap = wrap
+                out.append(u)
+            continue
         cand = list(_candidates(D, B, refs))
         if name == "EVS":
             cand = [c for c in cand if any(lo <= B + c[0] < hi for lo, hi in EVS_TEXT)]
@@ -315,7 +357,11 @@ def encode(text, ja, cells=None):
         if pend:
             out.extend(font_en.pair_code(pend[0], pend[1] if len(pend) > 1 else " "))
             pend.clear()
-    for ch in text:
+    for ch in text.replace("{P}", "\x00"):
+        if ch == "\x00":                  # {P}: the battle module's hero-name mark, ASCII P
+            flush()
+            out += b"P"
+            continue
         if ch == "\n":                    # line break: the menu text routine's 0x0A
             flush()
             out += b"\n"

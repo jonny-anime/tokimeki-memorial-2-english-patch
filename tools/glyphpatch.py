@@ -6,6 +6,12 @@ The EXE's glyph code at 0x8001C5C0-0x8001CAE8 is rewritten compactly:
   0x8001C874  renderer A       2-byte char -> 16 x 16 4-bit cell
   0x8001CAE8  renderer B       (not touched)
 
+plus, in the spare bytes after the font, a small "battle font" entry
+(BATTLE_FONT): the bancho battle module asks the BIOS-font wrapper
+0x80058834 for its glyphs directly, which knows nothing of letter pairs.
+Its call is pointed here (battle_hook()); this tries the lookup first and
+falls back to the wrapper.
+
 Both entry points keep their address and their exact behaviour for every
 code the original handles (checked in an emulator over all 65,536 codes,
 see tools/verify_glyphpatch.py). One thing is new: the lookup recognises
@@ -25,6 +31,7 @@ EXE_BASE = 0x80015800          # RAM address of EXE file offset 0x800
 BLOCK_LO, BLOCK_HI = 0x8001C5C0, 0x8001CAE8
 RENDER_A = 0x8001C874          # must stay here (called from the EXE and modules)
 KROM2RAWADD = 0x8005A504       # BIOS B(51h) stub: Shift-JIS code -> BIOS font glyph
+BIOS_FONT = 0x80058834         # the EXE's BIOS-font wrapper (code -> 30-byte glyph)
 CUSTOM_BASE = 0x80061874       # the game's own glyphs, 30 bytes each
 # Codes with a game-supplied glyph, in slot order (slot k at CUSTOM_BASE + 30k).
 # Codes 0xF000-0xFFFF use slot 30 + (code & 0xF). Read from the original
@@ -90,8 +97,88 @@ def layout():
     a = (a + 3) & ~3
     buf = a; a += 32
     font = a; a += len(font_en.font_blob())
+    a = (a + 3) & ~3
+    battle = a; a += 4 * BATTLE_WORDS
     assert a <= RENDER_A, "data does not fit before renderer A (%#x)" % a
-    return dict(codes=codes, nib=nib, buf=buf, font=font, data_end=a)
+    return dict(codes=codes, nib=nib, buf=buf, font=font, battle_font=battle, data_end=a)
+
+
+BATTLE_WORDS = 15
+# The battle module squeezes every 16-px glyph to 12 px by merging source
+# columns (2,3), (6,7), (10,11), (14,15). A pair cell laid out for dialogue
+# (letters at x 0 and 10) would come out uneven and smudged, so for the
+# battle the pair bitmap is re-laid: left letter to columns 0,1,2,4,5 and
+# right letter to 8,9,10,12,13 (no merge inside a letter): on screen 5-px
+# letters at x 0 and 6 of a 12-px cell. That routine (14 words) goes where
+# the EXE keeps the unused RCS id string of the SDK's bios.c.
+REMAP_ADDR = 0x80016DD0
+REMAP_ORIGINAL = b"$Id: bios.c,v 1.86 1997/03/28 07:42:42 makoto Exp yos $\0"
+
+
+def battle_source(addr):
+    """The battle font entry: a0 = code. Letter pairs: the lookup's bitmap,
+    re-laid for 12-px cells; the game's own glyphs: the lookup's; anything
+    else: the BIOS-font wrapper's. No stack; t3/t4 are not used by the
+    lookup."""
+    L = layout()
+    hi, lo = _hilo(L["buf"])
+    off = (REMAP_ADDR - (addr + 4 * 7 + 4)) >> 2      # beq v0, t0, REMAP (7th word)
+    assert -0x8000 <= off < 0x8000
+    beq = (4 << 26) | (2 << 21) | (8 << 16) | (off & 0xFFFF)
+    return f""".set noreorder
+    move  $t4, $ra
+    jal   {BLOCK_LO:#x}
+    move  $t3, $a0
+    move  $ra, $t4
+    move  $a0, $t3
+    lui   $t0, {hi:#x}
+    addiu $t0, $t0, {lo}
+    .word {beq:#x}
+    addiu $a1, $v0, 30
+    bnez  $v0, bf_done
+    nop
+    j     {BIOS_FONT:#x}
+    nop
+bf_done:
+    jr    $ra
+    nop
+"""
+
+
+def remap_source():
+    """v0 = pair buffer (15 rows, u16 each), a1 = v0 + 30. Row bits: byte 0 =
+    columns 0-7 (bit 7 = column 0), byte 1 = columns 8-15; as a little-endian
+    u16, columns 0-4 are bits 7-3 and columns 10-14 bits 13-9."""
+    return """.set noreorder
+rm_row:
+    lhu   $t0, -2($a1)
+    addiu $a1, $a1, -2
+    andi  $t0, $t0, 0x3ef8
+    andi  $t1, $t0, 0x38e0
+    addu  $t0, $t0, $t1
+    andi  $t1, $t0, 0x1ff
+    srl   $t1, $t1, 1
+    andi  $t0, $t0, 0x7e00
+    sll   $t0, $t0, 1
+    or    $t0, $t0, $t1
+    bne   $a1, $v0, rm_row
+    sh    $t0, 0($a1)
+    jr    $ra
+    nop
+"""
+
+
+def battle_hook(module):
+    """Point a module's calls of the BIOS-font wrapper at the battle font
+    entry. Returns (new bytes, number of calls changed)."""
+    old = struct.pack("<I", 0x0C000000 | (BIOS_FONT >> 2 & 0x3FFFFFF))
+    new = struct.pack("<I", 0x0C000000 | (layout()["battle_font"] >> 2 & 0x3FFFFFF))
+    m, n = bytearray(module), 0
+    for i in range(0, len(m) - 3, 4):
+        if m[i:i + 4] == old:
+            m[i:i + 4] = new
+            n += 1
+    return bytes(m), n
 
 
 def source(L, lk_body=RENDER_A):
@@ -309,6 +396,9 @@ def build():
     put(L["codes"], b"".join(struct.pack("<H", c) for c in CUSTOM_CODES))
     put(L["nib"], nib)
     put(L["font"], font_en.font_blob())
+    bf = _asm(battle_source(L["battle_font"]), L["battle_font"])
+    assert len(bf) == 4 * BATTLE_WORDS
+    put(L["battle_font"], bf)
     put(RENDER_A, code)
     return bytes(blk), syms
 
@@ -320,7 +410,13 @@ def patch_exe(exe):
     if hashlib.sha1(old).hexdigest() != ORIGINAL_SHA1:
         raise ValueError("glyph block differs from the original game (already patched?)")
     blk, _ = build()
-    return exe[:o] + blk + exe[o + len(blk):]
+    exe = exe[:o] + blk + exe[o + len(blk):]
+    r = 0x800 + REMAP_ADDR - EXE_BASE
+    if exe[r:r + len(REMAP_ORIGINAL)] != REMAP_ORIGINAL:
+        raise ValueError("bios.c id string not where expected")
+    code = _asm(remap_source(), REMAP_ADDR)
+    assert len(code) == len(REMAP_ORIGINAL), len(code)
+    return exe[:r] + code + exe[r + len(code):]
 
 
 def find_exe(f):
