@@ -635,6 +635,17 @@ texts), #5 (Option Room), #6 (memory card, file select).
   reports in 21-byte records (two lines each, 0x800D3340-0x800D35B8),
   formation names in 19-byte records, formation and help texts in 47-byte
   lines. Not taken yet.
+- **Culture festival stage shows** (added 2026-12-20, test images only):
+  subtitles in the show modules (resource table entries 0x3E0 and 0x400,
+  loaded at 0x800C0000, EXE text routines): the period play 親子連れ狐
+  (`STAGE1`, Disc 2 sector 275126, text 0x800C1030-0x800C11C0), the science
+  club robot (`STAGE2`, Disc 2 275510, 0x80146510-0x801467DC) and the fairy
+  tale シンジテラ (`STAGE3`, Disc 3 279453, 0x80130644-0x80130778). The
+  brass band announcement is a separate file loaded at 0x801031D0 (entry
+  0x300; `BRASS`, Disc 2 276327, Disc 3 279902): three lines, each drawn by
+  its code through the stage module's window functions. Every line starts
+  with 「 (kept in the English); `\n\n` is a line break with a blank line.
+  Discs 4 and 5 hold no stage-show text.
 - **Not handled:** the computer club (電脳部) module's credits (Disc 1
   sector 62927, 0x800C0968-0x800C0AF0, reached through a record table at
   0x80113628: pointer, u16 index, u16 x, u32 time). The module calls none of

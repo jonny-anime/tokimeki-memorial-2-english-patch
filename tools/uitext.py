@@ -102,6 +102,19 @@ FESTA_MODULES = {"SLPM_863.55": [("FESTA1", 60955, 42), ("FESTA2", 62106, 58)],
 KIBA_MODULE = {"SLPM_863.56": 288790, "SLPM_863.58": 290457}
 KIBA_SIZE = 0x30000
 KIBA_SKIP = {0x800C2470, 0x800E6D10, 0x800E16D8}
+# Culture festival stage shows: the shows' subtitles, drawn with the EXE's
+# text routines. (name, sector, load address, size, text start, text end)
+# Disc 2: the period play 親子連れ狐 and the science club's robot; Disc 3: the
+# fairy tale シンジテラ (resource table entries 0x3E0 and 0x400, loaded at
+# 0x800C0000). The brass band announcement is a file loaded at 0x801031D0
+# (entry 0x300) whose code draws it through the stage module's window.
+STAGE_MODULES = {
+    "SLPM_863.56": [("STAGE1", 275126, 0x800C0000, 0x5F000, 0x800C1000, 0x800C1200),
+                    ("STAGE2", 275510, 0x800C0000, 0xB3000, 0x80146500, 0x80146800),
+                    ("BRASS", 276327, 0x801031D0, 0x90800, 0x801039F8, 0x80103A48)],
+    "SLPM_863.57": [("STAGE3", 279453, 0x800C0000, 0xDD000, 0x80130600, 0x80130780),
+                    ("BRASS", 279902, 0x801031D0, 0x90800, 0x801039F8, 0x80103A48)]}
+STAGE_NAMES = {"STAGE1", "STAGE2", "STAGE3", "BRASS"}
 # The bancho battle module (resource table entry 102 on Discs 2-5, loaded at
 # 0x800C0000; 97 sectors, then a pBAV sound bank). Its own text: move, spell
 # and name labels stored as "0<text>0" (the 0s centre the text in the battle
@@ -216,6 +229,8 @@ def modules(data, path):
     mods += EXTRA_MODULES.get(name, [])
     mods += [CARDCHK, BOOT]
     mods += [(m, sec * 2048, 0x800C0000, n * 2048) for m, sec, n in FESTA_MODULES.get(name, [])]
+    for m, sec, base, size, lo, hi in STAGE_MODULES.get(name, []):
+        mods.append((m, sec * 2048, base, size))
     if name in KIBA_MODULE:
         mods.append(("KIBA", KIBA_MODULE[name] * 2048, 0x800C0000, KIBA_SIZE))
     if name in BANCHO_MODULE:
@@ -329,6 +344,9 @@ def scan(data, path):
             cand = [c for c in cand if any(lo <= B + c[0] < hi for lo, hi in NAME_TEXT)]
         if name == "GRAD":
             cand = [c for c in cand if any(lo <= B + c[0] < hi for lo, hi in GRAD_TEXT)]
+        if name in STAGE_NAMES:
+            lo, hi = next((l, h) for v in STAGE_MODULES.values() for m, sec, b, size, l, h in v if m == name)
+            cand = [c for c in cand if lo <= B + c[0] < hi]
         if name == "KIBA":
             cand = [c for c in cand if B + c[0] not in KIBA_SKIP]
         if name == "OPENING":
