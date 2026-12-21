@@ -32,7 +32,13 @@ import glyphpatch
 import overlays as OV
 
 SJ = rb"(?:[\x81-\x9f\xe0-\xea][\x40-\x7e\x80-\xfc])"
-STR = re.compile(rb"(?:" + SJ + rb"|[\x20-\x7e]|\n){1,160}\x00")
+STR = re.compile(rb"(?:" + SJ + rb"|[\x20-\x7e]|\n|\x08[0-9]){1,160}\x00")
+# 0x08 + digit: the text window's colour change ("{c3}" in the translation
+# files; seen in the disc-change and memory-card messages)
+COLOR = re.compile("\x08([0-9])")
+# memory-card file titles in the EXE (shown by the console's card manager,
+# which needs full-width Shift-JIS): never translated
+EXE_TITLES = (0x80015C18, 0x80015D18)
 ENGINE_ADDR, ENGINE_SIZE = 0x800C0000, 0x60000
 ENGINE_SECTOR = {"SLPM_863.55": 2252}            # Disc 1; the others: 1559
 EXE_BASE = 0x80015800
@@ -65,6 +71,13 @@ EXTRA_MODULES = {"SLPM_863.55": [
     ("ALBUM", 71655 * 2048, 0x800C0000, 32 * 2048),      # album data: messages, names
     ("ENDLIST", 134899 * 2048, 0x800C0000, 56 * 2048),   # the list of endings
     ("EVENTS", 73672 * 2048, 0x800C0000, 76 * 2048)]}    # event titles
+# The memory card check at boot (resource table entry 0, sector 543 on all
+# five discs, loaded at 0x800C0000; its code and data end at 0x25FD).
+CARDCHK = ("CARDCHK", 543 * 2048, 0x800C0000, 0x2600)
+# The block the boot code loads from sector 541 to 0x80010800 (the resource
+# table is in it): the disc names the disc-change messages put together
+# ("【ＤＩＳＣ　２】", "【アペンドディスク　３】"), pointed at from the EXE only.
+BOOT = ("BOOT", 541 * 2048, 0x80010800, 0x1000)
 # Not taken yet: the minigame modules at sectors 60331 and 62927.
 # The two festival minigame modules (resource table entries 107 and 103,
 # loaded at 0x800C0000; Discs 1, 2 and 4): a copy of the {char:NN} name table
@@ -123,7 +136,7 @@ def _plain_japanese(t):
     """Two or more characters, all kana, kanji or full-width: what the Extras
     modules' labels look like. Keeps code and data that pass for a string out."""
     return len(t) >= 2 and all("\u3000" <= c <= "\u30ff" or "\u4e00" <= c <= "\u9fff" or
-                               "\uff00" <= c <= "\uffef" or c in "\n…‥『』「」・！？" for c in t)
+                               "\uff00" <= c <= "\uffef" or c in "\n…‥『』「」・！？○×△□" for c in t)
 EVS_MODULE = {"SLPM_863.55": (1505 * 2048, 0x800C0000, 96 * 2048 - 1)}
 EVS_TEXT = [(0x800C02E0, 0x800C03BC),       # button patterns, names
             (0x800C0488, 0x800C0B00),       # labels, memory card messages, girl names
@@ -183,6 +196,7 @@ def modules(data, path):
     if name in GRAD_MODULE:
         mods.append(("GRAD",) + GRAD_MODULE[name])
     mods += EXTRA_MODULES.get(name, [])
+    mods += [CARDCHK, BOOT]
     mods += [(m, sec * 2048, 0x800C0000, n * 2048) for m, sec, n in FESTA_MODULES.get(name, [])]
     if name in BANCHO_MODULE:
         mods.append(("BANCHO", BANCHO_MODULE[name] * 2048, 0x800C0000, BANCHO_SIZE))
@@ -240,10 +254,11 @@ def _candidates(D, B, refs=None):
         elif st and D[st - 1] != 0 and not B <= struct.unpack_from("<I", D, st - 4)[0] < B + len(D):
             continue                       # not after zero padding or a pointer: inside other data
         try:
-            t = s.decode("cp932")
+            t = COLOR.sub(r"{c\1}", s.decode("cp932"))
         except UnicodeDecodeError:
             continue
-        if not any(ord(c) > 0x3000 for c in t) or any(c.isascii() and c not in " \n" for c in t):
+        bare = re.sub(r"\{c[0-9]\}", "", t)
+        if not any(ord(c) > 0x3000 for c in bare) or any(c.isascii() and c not in " \n" for c in bare):
             continue                       # no Japanese, or printf-style ASCII inside
         yield st, t, len(s), field_end - st
 
@@ -294,7 +309,7 @@ def scan(data, path):
             cand = [c for c in cand if any(lo <= B + c[0] < hi for lo, hi in NAME_TEXT)]
         if name == "GRAD":
             cand = [c for c in cand if any(lo <= B + c[0] < hi for lo, hi in GRAD_TEXT)]
-        if any(name == m[0] for v in EXTRA_MODULES.values() for m in v):
+        if name == "CARDCHK" or any(name == m[0] for v in EXTRA_MODULES.values() for m in v):
             cand = [c for c in cand if _plain_japanese(c[1])]
         hints = []
         if name.startswith("FESTA"):
@@ -303,6 +318,9 @@ def scan(data, path):
             if hints:
                 lo, hi = hints[0][0], hints[-1][0] + HINT_LINE
                 cand = [c for c in cand if not lo <= c[0] < hi]
+        if name == "BOOT":
+            cand = [c for c in cand if c[1].startswith("【") and c[1].endswith("】")]
+            refs = {B + c[0]: 1 for c in cand}
         take = {st for st, t, n, f in cand if refs.get(B + st)}
         starts = [st for st, t, n, f in cand]
         texts = {st: t for st, t, n, f in cand}
@@ -329,7 +347,7 @@ def scan(data, path):
         for st, t, n, f in cand + hints:
             if st not in take:
                 continue
-            if name == "EXE" and B + st < 0x80016000:
+            if name == "EXE" and EXE_TITLES[0] <= B + st < EXE_TITLES[1]:
                 continue                   # memory-card file titles: leave alone
             u = UIString(name, off + shift + st, B + st, t, n, f)
             u.cells = fixed.get(st)
@@ -386,7 +404,21 @@ def encode(text, ja, cells=None):
         if pend:
             out.extend(font_en.pair_code(pend[0], pend[1] if len(pend) > 1 else " "))
             pend.clear()
+    raw_lead = any(line.startswith(" ") for line in ja.split("\n"))
+    text = re.sub(r"\{c([0-9])\}", lambda m: "\x01" + m.group(1), text)
+    line_start = True
     for ch in text.replace("{P}", "\x00"):
+        if ch == "\x01":                  # {cN}: colour change, 0x08 + digit
+            flush()
+            out += b"\x08"
+            continue
+        if out[-1:] == b"\x08" and ch.isdigit():
+            out += ch.encode()
+            continue
+        if raw_lead and line_start and ch == " ":
+            out += b" "                    # leading half-width spaces, as the Japanese has them
+            continue
+        line_start = ch == "\n"
         if ch == "\x00":                  # {P}: the battle module's hero-name mark, ASCII P
             flush()
             out += b"P"

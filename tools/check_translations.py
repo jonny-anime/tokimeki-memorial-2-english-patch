@@ -208,7 +208,7 @@ def check_ui(rep, ui):
             for m in places)
         if len(b) > v["max_bytes"] and not pooled:
             rep.add("ERROR", where, "%r takes %d bytes, at most %d fit" % (en, len(b), v["max_bytes"]))
-        bad = unsupported(en.replace("{none}", "").replace("{P}", ""))
+        bad = unsupported(re.sub(r"\{c[0-9]\}", "", en.replace("{none}", "").replace("{P}", "")))
         if bad:
             rep.add("WARN", where, "not in the English font (drawn full width): %s" % " ".join(bad))
 

@@ -599,6 +599,24 @@ texts), #5 (Option Room), #6 (memory card, file select).
   the magazine pages. Need image editing.
 - **Not extracted yet:** the remaining ~80 KB of unreferenced or doubtful
   strings, and name entry (katakana only).
+- **System messages** (added 2026-12-20, written into the test image but not
+  yet seen on screen): the text window routine `0x8001CF8C(window, buf)`
+  takes `0x08` + a digit as a colour change; it is written `{c3}` etc. in
+  `menus.json` and kept as it is. The disc-change messages (EXE
+  0x80015890-0x80015B2B) are put together with strcat (`0x80059F14`) from
+  pieces: `{c3}Wrong disc. ` + `{c7}Please insert{c6}\n` + a disc name +
+  `{c7}.`, so each piece is translated to read on with the others. The disc
+  names (`【ＤＩＳＣ　２】`, `【アペンドディスク　３】`) are in the block the boot
+  code loads from sector 541 to 0x80010800 (module `BOOT`, pointed at only
+  from the EXE). The memory card check run at boot is resource table entry 0
+  (sector 543 on all discs, 0x800C0000, module `CARDCHK`). The memory-card
+  file titles at 0x80015C18-0x80015D17 stay Japanese (the console's card
+  manager shows them).
+- **Not handled:** the computer club (電脳部) module's credits (Disc 1
+  sector 62927, 0x800C0968-0x800C0AF0, reached through a record table at
+  0x80113628: pointer, u16 index, u16 x, u32 time). The module calls none of
+  the EXE's text routines, so whether its renderer takes letter pairs is not
+  known.
 
 ### 13.1 Tables: the phone book and the date places (experiment 11)
 
@@ -937,6 +955,11 @@ near the end of the module (two for a few strings). `n01` + text with
 | `gN`, `sN` | one digit each (call `0x800C8548`; wait for a sound state) |
 | `r` | resets the frame counter |
 | other bytes < 0x80 | skipped |
+
+Five strings carry a slip the routine skips: a tab, or a fifth digit after a
+`t` mark (`t00280`). `endings.decode` shows those as `{b09}` / `{b30}`, and
+`endings.clean` drops them, so these lines are taken too (before 2026-12-20
+they were left out: Miho's, Kaede's and Mei's confessions lost 25 lines).
 
 **Names**: short strings reached through pointer words (speaker labels, the
 words put into the narration); one honorific per module is also loaded with
