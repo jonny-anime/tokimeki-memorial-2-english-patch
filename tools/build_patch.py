@@ -408,6 +408,15 @@ def main(argv):
         for u in uitext.scan(data, src) + uitext.scene_places(data, blocks):
             if u.id not in ui or strpack.covers(u.module, u.addr):
                 continue
+            if u.records and len(u.records) > 1:  # one line per fixed-size record (pole-toppling)
+                try:
+                    lines = uitext.encode_records(ui[u.id], u.ja, u.field, len(u.records))
+                except (ValueError, KeyError, UnicodeEncodeError) as e:
+                    bld.errors.append("%s %s: %s" % (u.id, u.where, e)); continue
+                for r, b in zip(u.records, lines):
+                    bld.pre(r, b + b"\0" * (u.field - len(b)))
+                n_ui += 1
+                continue
             try:
                 b = uitext.encode(ui[u.id], u.ja, u.cells)
             except (KeyError, UnicodeEncodeError) as e:

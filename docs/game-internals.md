@@ -630,11 +630,20 @@ texts), #5 (Option Room), #6 (memory card, file select).
   `味方は` + colour + `組です` (colour table at 0x800E6D34). The colours with
   "陣形を選んでください" and the module's copy of the `{char:NN}` names are
   repacked by `strpack` (two `KIBA` blocks).
-- The module next to it (offset 0x350; Disc 2 sector 291004, Disc 4 292671,
-  Disc 1 60331) is a **different game, pole-toppling (棒倒し)**: scouting
-  reports in 21-byte records (two lines each, 0x800D3340-0x800D35B8),
-  formation names in 19-byte records, formation and help texts in 47-byte
-  lines. Not taken yet.
+- **Pole-toppling (棒倒し)** (added 2026-12-21, test image only): the
+  module next to it (offset 0x350; Disc 2 sector 291004, Disc 4 292671,
+  Disc 1 60331 with every table 0x14 bytes lower), loaded at 0x800C0000.
+  Its text is in zero-padded fixed-size records indexed by number
+  (`uitext.BO_TABLES`): scouting reports, 21-byte records, two per report
+  (Takumi 0x800D3340, 7 reports; Junichiro 0x800D3468, 8); prompts and order
+  names, 51 bytes (0x800D3D70, 19); formation names, 19 bytes (0x800D413C,
+  30); formation descriptions, three 47-byte lines each (0x800D4378); help
+  menu, 47 bytes (0x800D5400, 15); help pages, 47-byte lines (0x800D56D8,
+  33 lines; (first line, count) per page in the byte table at 0x800D56C4,
+  shown three lines at a time); after-match prompts, 19 bytes (0x800D5E38,
+  6; the round number is put before 回戦に進みますか？). English is written
+  record by record; a unit of several lines is one `menus.json` entry with
+  `"lines"`. "あなたの称号は" / "です" are reached by no reference found.
 - **Culture festival stage shows** (added 2026-12-20, test images only):
   subtitles in the show modules (resource table entries 0x3E0 and 0x400,
   loaded at 0x800C0000, EXE text routines): the period play 親子連れ狐

@@ -115,6 +115,46 @@ STAGE_MODULES = {
     "SLPM_863.57": [("STAGE3", 279453, 0x800C0000, 0xDD000, 0x80130600, 0x80130780),
                     ("BRASS", 279902, 0x801031D0, 0x90800, 0x801039F8, 0x80103A48)]}
 STAGE_NAMES = {"STAGE1", "STAGE2", "STAGE3", "BRASS"}
+# Pole-toppling (棒倒し): resource table entry at offset 0x350, loaded at
+# 0x800C0000 (Disc 2 sector 291004, Disc 4 292671; Disc 1 60331 has the same
+# tables 0x14 bytes lower). Its text sits in fixed-size records (zero-padded,
+# one line each) indexed by number, so it is written in place, record by
+# record. A unit is what the game shows together: a scouting report (2 lines),
+# a formation's description (3 lines), a help page (2-8 lines, the counts are
+# the game's own table at 0x800D56C4; an empty line is a gap). Units of more
+# than one line are one menus.json entry, lines joined with \n, and the
+# English must have the same number of lines, each fitting its record.
+# (first record, record size, line counts of the units)
+BO_MODULE = {"SLPM_863.55": (60331, -0x14), "SLPM_863.56": (291004, 0),
+             "SLPM_863.58": (292671, 0)}
+BO_SIZE = 119 * 2048
+BO_TABLES = [
+    (0x800D3340, 21, [2] * 7),            # Takumi's scouting reports
+    (0x800D3468, 21, [2] * 8),            # Junichiro's
+    (0x800D3D70, 51, [1] * 19),           # prompts, button help, order names
+    (0x800D413C, 19, [1] * 30),           # formation names
+    (0x800D4378, 47, [3] * 30),           # formation descriptions
+    (0x800D5400, 47, [1] * 15),           # help menu
+    (0x800D56D8, 47, [2, 3, 3, 2, 2, 3, 2, 3, 5, 8]),   # help pages
+    (0x800D5E38, 19, [1] * 6),            # after a match
+]
+
+
+def bo_units(D, B, shift):
+    """[(record offsets in D, record size, Japanese lines)] of the pole-toppling
+    module bytes D (loaded at B); units whose lines are all empty are left out."""
+    out = []
+    for start, size, groups in BO_TABLES:
+        p = start - B + shift
+        for n in groups:
+            recs = [p + size * k for k in range(n)]
+            lines = [D[r:r + size].split(b"\0")[0].decode("cp932") for r in recs]
+            if any(lines):
+                out.append((recs, size, lines))
+            p += size * n
+    return out
+
+
 # The bancho battle module (resource table entry 102 on Discs 2-5, loaded at
 # 0x800C0000; 97 sectors, then a pBAV sound bank). Its own text: move, spell
 # and name labels stored as "0<text>0" (the 0s centre the text in the battle
@@ -181,6 +221,7 @@ class UIString:
         self.cells = None          # fixed-width tables: the game draws exactly this many cells
         self.obf = 0               # added to every byte written (the EVS module is stored +0x64)
         self.wrap = b""            # written before and after the text (the battle module's "0")
+        self.records = None        # fixed-size records, one per line (pole-toppling)
 
     @property
     def max_bytes(self):
@@ -231,6 +272,8 @@ def modules(data, path):
     mods += [(m, sec * 2048, 0x800C0000, n * 2048) for m, sec, n in FESTA_MODULES.get(name, [])]
     for m, sec, base, size, lo, hi in STAGE_MODULES.get(name, []):
         mods.append((m, sec * 2048, base, size))
+    if name in BO_MODULE:
+        mods.append(("BOTAOSHI", BO_MODULE[name][0] * 2048, 0x800C0000, BO_SIZE))
     if name in KIBA_MODULE:
         mods.append(("KIBA", KIBA_MODULE[name] * 2048, 0x800C0000, KIBA_SIZE))
     if name in BANCHO_MODULE:
@@ -329,6 +372,17 @@ def scan(data, path):
         else:
             D = data[off:off + size]
         refs = _refs(D[:len(D) // 4 * 4], B)
+        if name == "BOTAOSHI":
+            shift = next(v[1] for v in BO_MODULE.values() if v[0] * 2048 == off)
+            for recs, size, lines in bo_units(D, B, shift):
+                u = UIString(name, off + recs[0], B + recs[0], "\n".join(lines),
+                             len(lines[0].encode("cp932")), size)
+                u.records = [off + r for r in recs]
+                out.append(u)
+            for st, t, n, f in _candidates(D, B, refs):     # ＨＰ： (pointed at)
+                if refs.get(B + st) and B + st < 0x800C1000:
+                    out.append(UIString(name, off + st, B + st, t, n, f))
+            continue
         if name == "BANCHO" or name.startswith("BPKG"):
             for st, t, n, f, wrap in _bancho_candidates(D, B, refs):
                 u = UIString(name, off + st, B + st, t, n, f)
@@ -429,6 +483,23 @@ def scene_places(data, blocks):
                 u.count_off = p + 3
                 out.append(u)
             r += 32
+    return out
+
+
+def encode_records(text, ja, size, n):
+    """English for a unit of n fixed-size records -> [bytes] (one per line,
+    no NUL). Raises ValueError when the line count differs or a line is too
+    long for its record."""
+    lines = text.split("\n")
+    if len(lines) != n:
+        raise ValueError("needs %d lines (\\n), has %d" % (n, len(lines)))
+    jl = ja.split("\n")
+    out = []
+    for k, line in enumerate(lines):
+        b = encode(line, jl[k] if k < len(jl) else "") if line else b""
+        if len(b) > size - 1:
+            raise ValueError("line %d takes %d bytes, at most %d fit" % (k + 1, len(b), size - 1))
+        out.append(b)
     return out
 
 
