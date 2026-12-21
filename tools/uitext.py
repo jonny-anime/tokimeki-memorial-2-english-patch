@@ -94,6 +94,14 @@ BOOT = ("BOOT", 541 * 2048, 0x80010800, 0x1000)
 FESTA_MODULES = {"SLPM_863.55": [("FESTA1", 60955, 42), ("FESTA2", 62106, 58)],
                  "SLPM_863.56": [("FESTA1", 291616, 42), ("FESTA2", 292767, 58)],
                  "SLPM_863.58": [("FESTA1", 293283, 42), ("FESTA2", 294434, 58)]}
+# The cavalry battle (騎馬戦) module: resource table entry 105 (offset 0x348),
+# loaded at 0x800C0000, Discs 2 and 4 (same layout on both). Instructions,
+# formation names, the girls' lines (pointer tables at 0x800E6910-0x800E6B10),
+# stat labels, team colours, names. Drawn with the EXE's text routines.
+# Left alone: number templates (１０, 　０) and a stray "ァ\n".
+KIBA_MODULE = {"SLPM_863.56": 288790, "SLPM_863.58": 290457}
+KIBA_SIZE = 0x30000
+KIBA_SKIP = {0x800C2470, 0x800E6D10, 0x800E16D8}
 # The bancho battle module (resource table entry 102 on Discs 2-5, loaded at
 # 0x800C0000; 97 sectors, then a pBAV sound bank). Its own text: move, spell
 # and name labels stored as "0<text>0" (the 0s centre the text in the battle
@@ -208,6 +216,8 @@ def modules(data, path):
     mods += EXTRA_MODULES.get(name, [])
     mods += [CARDCHK, BOOT]
     mods += [(m, sec * 2048, 0x800C0000, n * 2048) for m, sec, n in FESTA_MODULES.get(name, [])]
+    if name in KIBA_MODULE:
+        mods.append(("KIBA", KIBA_MODULE[name] * 2048, 0x800C0000, KIBA_SIZE))
     if name in BANCHO_MODULE:
         mods.append(("BANCHO", BANCHO_MODULE[name] * 2048, 0x800C0000, BANCHO_SIZE))
         mods += battle_packages(data, BANCHO_MODULE[name] + BANCHO_SIZE // 2048)
@@ -319,6 +329,8 @@ def scan(data, path):
             cand = [c for c in cand if any(lo <= B + c[0] < hi for lo, hi in NAME_TEXT)]
         if name == "GRAD":
             cand = [c for c in cand if any(lo <= B + c[0] < hi for lo, hi in GRAD_TEXT)]
+        if name == "KIBA":
+            cand = [c for c in cand if B + c[0] not in KIBA_SKIP]
         if name == "OPENING":
             cand = [c for c in cand if OPEN_TEXT[0] <= c[0] < OPEN_TEXT[1]]
         if name == "CARDCHK" or any(name == m[0] for v in EXTRA_MODULES.values() for m in v):

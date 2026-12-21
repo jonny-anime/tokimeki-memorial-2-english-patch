@@ -619,6 +619,22 @@ texts), #5 (Option Room), #6 (memory card, file select).
   delay, flags)`; `0x800EC770(column, row)` sets the cursor (column 3 for the
   「, 4 for text; a new line after column 24). Each piece is its own string,
   so the English pieces must read on from one another.
+- **Cavalry battle (騎馬戦)** (added 2026-12-20, test image only): module
+  `KIBA`, resource table entry at offset 0x348, Disc 2 sector 288790, Disc 4
+  sector 290457 (same layout), loaded at 0x800C0000, drawn with the EXE's
+  text routines. The instructions, formation texts and the girls' lines are
+  reached through pointer tables at 0x800E6910-0x800E6B10: each text box is
+  a run of string pointers ended by a pointer to an empty string, one line
+  per string, so the English can be split across a box's lines freely as
+  long as each fits its own field. Team labels are put together with strcat:
+  `味方は` + colour + `組です` (colour table at 0x800E6D34). The colours with
+  "陣形を選んでください" and the module's copy of the `{char:NN}` names are
+  repacked by `strpack` (two `KIBA` blocks).
+- The module next to it (offset 0x350; Disc 2 sector 291004, Disc 4 292671,
+  Disc 1 60331) is a **different game, pole-toppling (棒倒し)**: scouting
+  reports in 21-byte records (two lines each, 0x800D3340-0x800D35B8),
+  formation names in 19-byte records, formation and help texts in 47-byte
+  lines. Not taken yet.
 - **Not handled:** the computer club (電脳部) module's credits (Disc 1
   sector 62927, 0x800C0968-0x800C0AF0, reached through a record table at
   0x80113628: pointer, u16 index, u16 x, u32 time). The module calls none of

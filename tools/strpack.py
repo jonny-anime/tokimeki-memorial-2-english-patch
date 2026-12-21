@@ -32,13 +32,18 @@ BLOCKS = [
     # (Discs 1, 2 and 4; pointer tables follow them)
     ("FESTA1", 0x800C0004, 0x800C0104, FESTA_NAMES),
     ("FESTA2", 0x800C0198, 0x800C0298, FESTA_NAMES),
+    # the cavalry battle module (Discs 2 and 4): "choose a formation" and the
+    # team colours (pointer table at 0x800E6D34, strcat into "味方は赤組です"),
+    # then its copy of the {char:NN} names
+    ("KIBA", 0x800C2478, 0x800C24A8, "陣形を選んでください 黄色 白 青 赤".split()),
+    ("KIBA", 0x800C24EC, 0x800C25EC, FESTA_NAMES),
     # the bancho battle module's name labels (Discs 2-5), each "0<name>0"
     # (the 0s centre it); 38 pointer words and 2 lui + addiu reach them
     ("BANCHO", 0x800C1A54, 0x800C1B8C,
      ["0%s0" % n for n in "主人公 純 匠 九段下 野咲 伊集院 佐倉 八重 赤井 白雪 一文字 寿 水無月 陽ノ下 麻生 "
       "マングース 虚無僧 マタギ 不良 穂刈 坂城 ハブロード 鹿グレート キラーヒグマ 総番長 ？？？ 秋葉 四ッ谷 桜田門".split()]),
 ]
-OPTIONAL = {"FESTA1", "FESTA2", "BANCHO"}   # only on some discs: no note when absent
+OPTIONAL = {"FESTA1", "FESTA2", "BANCHO", "KIBA"}   # only on some discs: no note when absent
 WRAP = {"BANCHO": b"0"}                     # written around each string, not translated
 NONE = "{none}"
 
