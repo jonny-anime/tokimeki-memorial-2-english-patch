@@ -20,12 +20,17 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract_scripts as X  # noqa: E402
 import pictures  # noqa: E402
-from art import date_tiles, file_select, name_buttons, stat_labels, title_menu  # noqa: E402
+from art import botaoshi, dash, dash_board, date_tiles, festival, file_select, name_buttons, phone_stats, stat_labels, title_menu  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pictures")
 
 
 def recipes(get):
+    def board(memo={}):
+        if "b" not in memo:
+            memo["b"] = dash_board.apply(get(1, "r59362:824", 128, 8), get(1, "r59365:1384", 128, 8))
+        return memo["b"]
+
     """{png name: function() -> indices}; get(disc, chunk) reads an original."""
     def stats():
         return stat_labels.apply(get(2, "966:1472"))
@@ -36,6 +41,11 @@ def recipes(get):
 
     def title(side):
         return lambda: title_menu.apply(get(2, "728:1988"), get(2, "730:1820"))[side]
+
+    def phone(strip, i):
+        names = {"a": ["r23380:440", "r23381:1900", "r23382:496", "r23382:1308"],
+                 "b": ["r23384:916", "r23385:772", "r23385:1388", "r23386:128"]}[strip]
+        return lambda: phone_stats.apply([get(2, n, 128, 8) for n in names])[i]
 
     return {
         "name_buttons.png": lambda: name_buttons.apply(get(1, "s2067:952")),
@@ -48,6 +58,33 @@ def recipes(get):
         "file_select_rebuild.png": lambda: file_select.buttons(get(2, "969:360"), file_select.REBUILD),
         "title_menu_left.png": title(0),
         "title_menu_right.png": title(1),
+        "phone_stats_a1.png": phone("a", 1),
+        "phone_stats_a2.png": phone("a", 2),
+        "phone_stats_a3.png": phone("a", 3),
+        "phone_stats_b1.png": phone("b", 1),
+        "phone_stats_b2.png": phone("b", 2),
+        "phone_stats_b3.png": phone("b", 3),
+        "katanuki_names_1.png": lambda: festival.names(get(1, "r61266:740"), "r61266:740"),
+        "katanuki_names_2.png": lambda: festival.names(get(1, "r61267:552"), "r61267:552"),
+        "katanuki_names_3.png": lambda: festival.names(get(1, "r61268:168"), "r61268:168"),
+        "katanuki_gauge.png": lambda: festival.gauge(get(1, "r61268:2016")),
+        "katanuki_stamp.png": lambda: festival.stamp(get(1, "r61270:484")),
+        "katanuki_result.png": lambda: festival.big(get(1, "r61270:1744"), "r61270:1744"),
+        "katanuki_timeup.png": lambda: festival.big(get(1, "r61272:1964"), "r61272:1964"),
+        "katanuki_shout.png": lambda: festival.shout(get(1, "r61430:896")),
+        "goldfish_results.png": lambda: festival.results(get(1, "s62269:348")),
+        "goldfish_counter.png": lambda: festival.counter(get(1, "s62270:372")),
+        "dash_places_12.png": lambda: dash.places(get(1, "r59359:432"), "r59359:432"),
+        "dash_places_34.png": lambda: dash.places(get(1, "r59359:1832"), "r59359:1832"),
+        "dash_verdicts.png": lambda: dash.verdicts(get(1, "r59360:1436")),
+        "dash_ready.png": lambda: dash.bubbles(get(1, "r59349:752"), "r59349:752"),
+        "dash_set.png": lambda: dash.bubbles(get(1, "r59353:4"), "r59353:4"),
+        "dash_back.png": lambda: dash.back(get(1, "r59371:224", 128, 8)),
+        "dash_board_L.png": lambda: board()[0],
+        "dash_board_R.png": lambda: board()[1],
+        "botaoshi_results.png": lambda: botaoshi.results(get(1, "r60621:624"), "r60621:624"),
+        "botaoshi_draw.png": lambda: botaoshi.results(get(1, "r60622:392"), "r60622:392"),
+        "botaoshi_setup.png": lambda: botaoshi.setup(get(1, "r60581:792")),
     }
 
 
@@ -61,14 +98,14 @@ def main(argv):
     paths = {1: a.disc1, 2: a.disc2}
     data, cache = {}, {}
 
-    def get(disc, name):
+    def get(disc, name, width=64, bpp=4):
         if not paths[disc]:
             raise LookupError("needs --disc%d" % disc)
         if disc not in data:
             data[disc] = X.read_user_data(paths[disc])
         if (disc, name) not in cache:
             c = pictures._chunk_at(data[disc], name)
-            cache[disc, name] = pictures.pixels(c, 64, 4)
+            cache[disc, name] = pictures.pixels(c, width, bpp)
         return cache[disc, name].copy()
 
     bad = 0
@@ -90,7 +127,8 @@ def main(argv):
             continue
         im = Image.fromarray(px.astype(np.uint8), "P")
         im.putpalette(Image.open(dst).getpalette() if os.path.exists(dst)
-                      else [v * 17 for v in range(16) for _ in range(3)])
+                      else [v * 17 for v in range(16) for _ in range(3)] if px.max() < 16
+                      else [v for v in range(256) for _ in range(3)])
         im.save(dst)
         print("%-26s written" % png)
     return 1 if bad else 0

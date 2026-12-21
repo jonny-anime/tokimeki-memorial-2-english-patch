@@ -196,6 +196,15 @@ def check_ui(rep, ui):
             continue
         where = "%s (%s)" % (k, v["ja"])
         en = v["en"]
+        if v.get("lines", 1) > 1:              # one line per fixed-size record (pole-toppling)
+            try:
+                uitext.encode_records(en, v["ja"], v["max_bytes"] + 1, v["lines"])
+            except (ValueError, KeyError, UnicodeEncodeError) as e:
+                rep.add("ERROR", where, "%r: %s" % (en, e))
+            bad = unsupported(en.replace("\n", ""))
+            if bad:
+                rep.add("WARN", where, "not in the English font (drawn full width): %s" % " ".join(bad))
+            continue
         try:
             b = uitext.encode(en, v["ja"])
         except (KeyError, UnicodeEncodeError) as e:
@@ -208,7 +217,7 @@ def check_ui(rep, ui):
             for m in places)
         if len(b) > v["max_bytes"] and not pooled:
             rep.add("ERROR", where, "%r takes %d bytes, at most %d fit" % (en, len(b), v["max_bytes"]))
-        bad = unsupported(en.replace("{none}", ""))
+        bad = unsupported(re.sub(r"\{c[0-9]\}", "", en.replace("{none}", "").replace("{P}", "")))
         if bad:
             rep.add("WARN", where, "not in the English font (drawn full width): %s" % " ".join(bad))
 

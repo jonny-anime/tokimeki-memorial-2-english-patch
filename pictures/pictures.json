@@ -89,5 +89,272 @@
    "packets"
   ],
   "what": "Title menu, right half: オプション, ポケットステーション (OPTIONS, POCKETSTATION; two shadings), cursor bar. Disc 2 packet 730:1820, VRAM (864,0)"
+ },
+ "pic-2bd99a7b77": {
+  "png": "phone_stats_a1.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page a, piece 2 of 4; 8-bit image record in OV1 (Disc 2 r23381:1900; same on Discs 3-5). Made with tools/art/phone_stats.py"
+ },
+ "pic-29a38cae3f": {
+  "png": "phone_stats_a2.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page a, piece 3 of 4; 8-bit image record in OV1 (Disc 2 r23382:496; same on Discs 3-5). Made with tools/art/phone_stats.py"
+ },
+ "pic-cf54031f45": {
+  "png": "phone_stats_a3.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page a, piece 4 of 4; 8-bit image record in OV1 (Disc 2 r23382:1308; same on Discs 3-5). Made with tools/art/phone_stats.py"
+ },
+ "pic-ab1594ac2a": {
+  "png": "phone_stats_b1.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page b, piece 2 of 4; 8-bit image record in OV1 (Disc 2 r23385:772; same on Discs 3-5). Made with tools/art/phone_stats.py"
+ },
+ "pic-c67f6419c9": {
+  "png": "phone_stats_b2.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page b, piece 3 of 4; 8-bit image record in OV1 (Disc 2 r23385:1388; same on Discs 3-5). Made with tools/art/phone_stats.py"
+ },
+ "pic-88759a2311": {
+  "png": "phone_stats_b3.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "Phone book status table header (文系 理系 芸術 運動 雑学 -> Lit. Sci. Art Sports Trivia), binder page b, piece 4 of 4; 8-bit image record in OV1 (Disc 2 r23386:128; same on Discs 3-5). Made with tools/art/phone_stats.py"
+ },
+ "pic-a479066896": {
+  "png": "katanuki_names_1.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki shape names ペンギンくん りっぱな戦闘機 忠犬はちこう ドコデモ非常口 (Penguin, Fighter, Hachiko, Exit Sign) and the 折る / 続ける buttons (Break, Continue). Disc 1 r61266:740, Disc 2 r291927:740, Disc 4 r293594:740. Made with tools/art/festival.py"
+ },
+ "pic-0e9b3e5391": {
+  "png": "katanuki_names_2.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki shape names 明るいネコ 大いなる遺産 (Happy Cat, Moai) and silhouettes. Disc 1 r61267:552, Disc 2 r291928:552, Disc 4 r293595:552. Made with tools/art/festival.py"
+ },
+ "pic-4117decd0f": {
+  "png": "katanuki_names_3.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki shape names 海産物レプリカ なりきりセット (Dolphin, Kung Fu) and silhouettes. Disc 1 r61268:168, Disc 2 r291929:168, Disc 4 r293596:168. Made with tools/art/festival.py"
+ },
+ "pic-a6e17de0ca": {
+  "png": "katanuki_gauge.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki power gauge 強 / 弱 (Hi, Lo) and 景品ゲット (PRIZE GET!). Disc 1 r61268:2016, Disc 2 r291929:2016, Disc 4 r293596:2016. Made with tools/art/festival.py"
+ },
+ "pic-da3b4daeb2": {
+  "png": "katanuki_stamp.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki 済 stamp (OK) and the tilted 景品 tag (PRIZE). Disc 1 r61270:484, Disc 2 r291931:484, Disc 4 r293598:484. Made with tools/art/festival.py"
+ },
+ "pic-2fcd3794d7": {
+  "png": "katanuki_result.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki 成功 / 失敗 (SUCCESS, FAILED). Disc 1 r61270:1744, Disc 2 r291931:1744, Disc 4 r293598:1744. Made with tools/art/festival.py"
+ },
+ "pic-d4e71390cb": {
+  "png": "katanuki_timeup.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki 時間切れ (TIME UP!). Disc 1 r61272:1964, Disc 2 r291933:1964, Disc 4 r293600:1964. Made with tools/art/festival.py"
+ },
+ "pic-2c3f86825a": {
+  "png": "katanuki_shout.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Katanuki kung-fu shout アチョーッ (HWAAAH!). Disc 1 r61430:896, Disc 2 r292091:896, Disc 4 r293758:896. Made with tools/art/festival.py"
+ },
+ "pic-3a03677038": {
+  "png": "goldfish_results.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "s62269:348",
+   "s292930:348",
+   "s294597:348"
+  ],
+  "what": "Goldfish Scoop 本日の結果 (Today's Results). Disc 1 s62269:348, Disc 2 s292930:348, Disc 4 s294597:348. Made with tools/art/festival.py"
+ },
+ "pic-ce7ef2327a": {
+  "png": "goldfish_counter.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "s62270:372",
+   "s292931:372",
+   "s294598:372"
+  ],
+  "what": "Goldfish Scoop 匹 (fish) and the 耐久 / 力 gauge labels (Poi, HP). Disc 1 s62270:372, Disc 2 s292931:372, Disc 4 s294598:372. Made with tools/art/festival.py"
+ },
+ "pic-79eb307a1e": {
+  "png": "dash_places_12.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash 1位 / 2位 (1st, 2nd). Disc 1 r59359:432; Disc 2 r284533:432 r285860:1264; Disc 4 r286200:432 r287527:1264. Made with tools/art/dash.py"
+ },
+ "pic-be21b6f85f": {
+  "png": "dash_places_34.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash 3位 / 4位 (3rd, 4th). Disc 1 r59359:1832; Disc 2 r284533:1832 r285861:616; Disc 4 r286200:1832 r287528:616. Made with tools/art/dash.py"
+ },
+ "pic-b05ff581ae": {
+  "png": "dash_verdicts.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash 失格 / 反則 (DISQUALIFIED, FOUL!). Disc 1 r59360:1436; Disc 2 r284534:1436 r285862:220; Disc 4 r286201:1436 r287529:220. Made with tools/art/dash.py"
+ },
+ "pic-e691a6d552": {
+  "png": "dash_ready.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash starter's bubble いちについて (Ready). Disc 1 r59349:752; Disc 2 r284523:752; Disc 4 r286190:752. Made with tools/art/dash.py"
+ },
+ "pic-08af563c09": {
+  "png": "dash_set.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash starter's bubble よーい (Set). Disc 1 r59353:4; Disc 2 r284527:4; Disc 4 r286194:4. Made with tools/art/dash.py"
+ },
+ "pic-74f0361db0": {
+  "png": "dash_back.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash ※今なら×ボタンで前に戻ります (Press X now to go back); two framed rows drawn side by side. Disc 1 r59371:224; Disc 2 r284545:224; Disc 4 r286212:224. Made with tools/art/dash.py"
+ },
+ "pic-6eae9d47fb": {
+  "png": "botaoshi_results.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Bo-Taoshi 勝利 / 敗北 (VICTORY, DEFEAT). Disc 1 r60621:624; Disc 2 r291294:624; Disc 4 r292961:624. Made with tools/art/botaoshi.py"
+ },
+ "pic-a7c30434e2": {
+  "png": "botaoshi_draw.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Bo-Taoshi 引き分け (DRAW). Disc 1 r60622:392; Disc 2 r291295:392; Disc 4 r292962:392. Made with tools/art/botaoshi.py"
+ },
+ "pic-f88ba8f963": {
+  "png": "botaoshi_setup.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "records"
+  ],
+  "what": "Bo-Taoshi team setup: tactics 守備崩し 突撃 回り込み 迎撃 区域防御 壁 旗持ち (Breach, Charge, Flank, Block, Zone D, Wall, Pole) with abbreviations, 力 素早さ 耐久力 (Pow, Speed, Stamina), 全体表示 / 個人表示 (Team, Solo). Disc 1 r60581:792; Disc 2 r291254:792; Disc 4 r292921:792. Made with tools/art/botaoshi.py"
+ },
+ "pic-f8b6a2bcec": {
+  "png": "dash_board_L.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash instruction board, left atlas (title 100m走 and the left half of the rule lines). Disc 1 r59362:824; Disc 2 r284536:824; Disc 4 r286203:824. Made with tools/art/dash_board.py together with dash_board_R.png"
+ },
+ "pic-b21ca70ef2": {
+  "png": "dash_board_R.png",
+  "width": 128,
+  "bpp": 8,
+  "at": [
+   "records"
+  ],
+  "what": "100 m dash instruction board, right atlas (the rest of the rule lines, plus frame pieces that must stay). Disc 1 r59365:1384; Disc 2 r284539:1384; Disc 4 r286206:1384. Made with tools/art/dash_board.py"
+ },
+ "pic-90ba6bd583": {
+  "png": "battle_sheet.png",
+  "width": 64,
+  "bpp": 4,
+  "at": [
+   "s277029:512",
+   "s277116:1152",
+   "s280580:736",
+   "s280710:928",
+   "s280790:512",
+   "s280877:1152",
+   "s280968:1080",
+   "s278441:512",
+   "s278558:1152",
+   "s275631:512",
+   "s275728:356",
+   "s275827:1152"
+  ],
+  "what": "Bancho battles (Discs 2-5): the 128x128 sheet with the command box items (攻撃 魔術 究極奥義 奥義 防御 逃げ), the magic menu's spell names, the small window headers (コマンド マジック ターゲット アイテム ネーム レベル), digits and hand cursors. Header-less lz1 streams in the battle data before the encounter packages (Disc 2: 2 copies; Disc 3: 5; Disc 4: 2; Disc 5: 3), VRAM (960,256)"
  }
 }

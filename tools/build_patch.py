@@ -145,6 +145,12 @@ class Builder:
             self.sectors[sec][o:o + n] = body[p:p + n]
             p += n
 
+    def current(self, sector, count):
+        """count sectors from sector as patched so far (original where untouched)."""
+        return b"".join(bytes(self.sectors[k]) if k in self.sectors
+                        else bytes(self.data[k * 2048:(k + 1) * 2048])
+                        for k in range(sector, sector + count))
+
     def pre(self, off, body):
         """An in-place edit made before scenes are rebuilt (menu text, place
         names): blocks and overlays that get rebuilt or moved carry it along."""
@@ -296,7 +302,10 @@ class Builder:
             e_new.append(cur)
             if g.e[i + 1] > g.e[i]:
                 s, l = g.sector + g.e[i], g.e[i + 1] - g.e[i]
-                body = new_data.get(s, data[s * 2048:(s + l) * 2048])
+                # unchanged variants are copied as already patched, not from
+                # the original: packed scenes inside them were written in
+                # place by put() and would otherwise stay Japanese
+                body = new_data.get(s) or self.current(s, l)
                 for k in range(len(body) // 2048):
                     self.append.append(body[k * 2048:(k + 1) * 2048])
                 cur += len(body) // 2048
@@ -370,6 +379,7 @@ def main(argv):
     if os.path.exists(cue):
         txt = open(cue).read().replace(os.path.basename(src), os.path.basename(dst))
         open(os.path.splitext(dst)[0] + ".cue", "w").write(txt)
+    exe_patched = exe
     if exe:
         name, secs = glyphpatch.patch_image(dst)
         print("EXE %s patched (sectors %s)" % (name, secs))
@@ -381,10 +391,31 @@ def main(argv):
         exe = cdimage.read_user_data(f, elba, -(-esize // 2048))
     bld = Builder(data, GR.find_groups(data), OV.find(data, exe))
     bld.force_move = force
+    with open(src, "rb") as f:
+        exe_name = glyphpatch.find_exe(f)[0]
+    if exe_patched and exe_name in uitext.BANCHO_MODULE:
+        # the bancho battle module gets its glyphs from the BIOS-font wrapper:
+        # point that call at the patched EXE's battle font entry (letter pairs)
+        b_off = uitext.BANCHO_MODULE[exe_name] * 2048
+        b_old = data[b_off:b_off + uitext.BANCHO_SIZE]
+        b_new, n_hook = glyphpatch.battle_hook(b_old)
+        for i in range(0, len(b_old), 4):
+            if b_old[i:i + 4] != b_new[i:i + 4]:
+                bld.pre(b_off + i, b_new[i:i + 4])
+        print("battle module font calls redirected: %d" % n_hook)
     n_ui = 0
     if ui:          # menu/system text and place names, in place, before scenes are rebuilt
         for u in uitext.scan(data, src) + uitext.scene_places(data, blocks):
             if u.id not in ui or strpack.covers(u.module, u.addr):
+                continue
+            if u.records and len(u.records) > 1:  # one line per fixed-size record (pole-toppling)
+                try:
+                    lines = uitext.encode_records(ui[u.id], u.ja, u.field, len(u.records))
+                except (ValueError, KeyError, UnicodeEncodeError) as e:
+                    bld.errors.append("%s %s: %s" % (u.id, u.where, e)); continue
+                for r, b in zip(u.records, lines):
+                    bld.pre(r, b + b"\0" * (u.field - len(b)))
+                n_ui += 1
                 continue
             try:
                 b = uitext.encode(ui[u.id], u.ja, u.cells)
@@ -395,7 +426,7 @@ def main(argv):
                     u.id, u.where, ui[u.id], len(b), u.max_bytes,
                     " (the game draws %d cells there)" % u.cells if u.cells else ""))
                 continue
-            body = b + b"\0" * (u.field - len(b))
+            body = u.wrap + b + u.wrap + b"\0" * (u.field - len(b) - 2 * len(u.wrap))
             if u.obf:                              # the EVS module is stored + 0x64
                 body = bytes((x + u.obf) & 0xFF for x in body)
             bld.pre(u.off, body)

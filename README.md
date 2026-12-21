@@ -225,6 +225,10 @@ the `translations/` folder for the English you saw on screen.
 In `menus.json` each entry is one Japanese string, replaced everywhere it
 appears; its English must fit in `max_bytes` (1 per letter, rounded up to
 an even number, 2 per other character).
+An entry with `"lines": N` (the pole-toppling minigame's reports, help
+pages and formation descriptions) is shown as N separate lines: its English
+needs exactly N lines separated by `\n` (an empty line stays blank), and
+`max_bytes` applies to each line.
 
 ### Steps for a change
 

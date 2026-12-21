@@ -1,0 +1,19 @@
+[Battle debug menu]
+Type = Gameshark
+Activation = EndFrame
+300A9D0D 0001
+
+[Start bancho battle]
+Type = Gameshark
+Activation = Manual
+3006D4AD 0005
+3006D4B2 0001
+
+[Keep debug flag]
+Type = Gameshark
+Activation = EndFrame
+D00E4C24 6045
+800E4C24 0000
+D00E4C26 A200
+800E4C26 0000
+

@@ -160,6 +160,12 @@ def decode(raw):
     return "".join(out)
 
 
+def clean(text):
+    """Drop the slips in five of the original lines (a tab, a fifth digit
+    after a {t} mark: "t00160"); the game draws nothing for them."""
+    return re.sub(r"\{b(09|30)\}", "", text)
+
+
 def encode(text):
     """Workbook text -> module bytes (no NUL).  Characters of the English font
     go two to a cell; a mark that falls between the two letters of a cell is
@@ -420,7 +426,7 @@ class Module:
                 slot += 1
             movable = (RAM + p) not in comp
             if re.match(rb"n\d\d", raw):
-                if "{b" in decode(raw[3:]):
+                if "{b" in clean(decode(raw[3:])):
                     continue
                 self.dialogue.append(Str(p, raw, slot - p, ptr[p], movable, "dialogue"))
             elif len(raw) <= 24 and len(raw) % 2 == 0:
@@ -480,7 +486,7 @@ class Module:
     def workbook(self, disc):
         msgs = []
         for s in self.dialogue:
-            lines, _ = split_lines(decode(s.raw[3:]))
+            lines, _ = split_lines(clean(decode(s.raw[3:])))
             name = self.speakers.get(int(s.raw[1:3]))
             msgs.append({"speaker": {"at": None, "ja": name, "en": ""} if name else None,
                          "lines": [{"at": self.at(s, i), "ja": l, "en": ""} for i, l in enumerate(lines)]})
@@ -496,7 +502,7 @@ class Module:
         m = self.m
         new_str = {}                               # Str -> new bytes without NUL
         for s in self.dialogue:
-            lines, seps = split_lines(decode(s.raw[3:]))
+            lines, seps = split_lines(clean(decode(s.raw[3:])))
             en = [tl.get(str(self.at(s, i)), "") for i in range(len(lines))]
             if not any(en):
                 continue

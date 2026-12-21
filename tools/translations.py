@@ -38,6 +38,9 @@ Each Japanese string appears once (ignoring full-width-space padding); the
 English replaces it everywhere and must fit max_bytes (1 byte per letter, 2
 per full-width character). "where" is disc:module@address, or
 disc:SCENE:<scene key>@offset for a place name shown in a scene.
+An entry with "lines": N is N fixed-size records shown as N lines (the
+pole-toppling module): the English needs exactly N lines (\n), and
+max_bytes applies to each.
 
 Workbooks (work/..., for tools/mt.py and the checker's --disc mode)
 --------------------------------------------------------------------

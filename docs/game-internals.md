@@ -599,6 +599,67 @@ texts), #5 (Option Room), #6 (memory card, file select).
   the magazine pages. Need image editing.
 - **Not extracted yet:** the remaining ~80 KB of unreferenced or doubtful
   strings, and name entry (katakana only).
+- **System messages** (added 2026-12-20, written into the test image but not
+  yet seen on screen): the text window routine `0x8001CF8C(window, buf)`
+  takes `0x08` + a digit as a colour change; it is written `{c3}` etc. in
+  `menus.json` and kept as it is. The disc-change messages (EXE
+  0x80015890-0x80015B2B) are put together with strcat (`0x80059F14`) from
+  pieces: `{c3}Wrong disc. ` + `{c7}Please insert{c6}\n` + a disc name +
+  `{c7}.`, so each piece is translated to read on with the others. The disc
+  names (`【ＤＩＳＣ　２】`, `【アペンドディスク　３】`) are in the block the boot
+  code loads from sector 541 to 0x80010800 (module `BOOT`, pointed at only
+  from the EXE). The memory card check run at boot is resource table entry 0
+  (sector 543 on all discs, 0x800C0000, module `CARDCHK`). The memory-card
+  file titles at 0x80015C18-0x80015D17 stay Japanese (the console's card
+  manager shows them).
+- **The opening** (first day after the childhood prologue; module
+  `OPENING`, Disc 1 sector 31936 at 0x801811E0, Disc 2 sector 266524 at
+  0x80181228): the hero's lines あれから７年 / か… / …… 帰ってきたんだなぁ。 /
+  あっ、ひびきの高校だ。 are typed out piece by piece by engine `0x800EC9A0(text,
+  delay, flags)`; `0x800EC770(column, row)` sets the cursor (column 3 for the
+  「, 4 for text; a new line after column 24). Each piece is its own string,
+  so the English pieces must read on from one another.
+- **Cavalry battle (騎馬戦)** (added 2026-12-20, test image only): module
+  `KIBA`, resource table entry at offset 0x348, Disc 2 sector 288790, Disc 4
+  sector 290457 (same layout), loaded at 0x800C0000, drawn with the EXE's
+  text routines. The instructions, formation texts and the girls' lines are
+  reached through pointer tables at 0x800E6910-0x800E6B10: each text box is
+  a run of string pointers ended by a pointer to an empty string, one line
+  per string, so the English can be split across a box's lines freely as
+  long as each fits its own field. Team labels are put together with strcat:
+  `味方は` + colour + `組です` (colour table at 0x800E6D34). The colours with
+  "陣形を選んでください" and the module's copy of the `{char:NN}` names are
+  repacked by `strpack` (two `KIBA` blocks).
+- **Pole-toppling (棒倒し)** (added 2026-12-21, test image only): the
+  module next to it (offset 0x350; Disc 2 sector 291004, Disc 4 292671,
+  Disc 1 60331 with every table 0x14 bytes lower), loaded at 0x800C0000.
+  Its text is in zero-padded fixed-size records indexed by number
+  (`uitext.BO_TABLES`): scouting reports, 21-byte records, two per report
+  (Takumi 0x800D3340, 7 reports; Junichiro 0x800D3468, 8); prompts and order
+  names, 51 bytes (0x800D3D70, 19); formation names, 19 bytes (0x800D413C,
+  30); formation descriptions, three 47-byte lines each (0x800D4378); help
+  menu, 47 bytes (0x800D5400, 15); help pages, 47-byte lines (0x800D56D8,
+  33 lines; (first line, count) per page in the byte table at 0x800D56C4,
+  shown three lines at a time); after-match prompts, 19 bytes (0x800D5E38,
+  6; the round number is put before 回戦に進みますか？). English is written
+  record by record; a unit of several lines is one `menus.json` entry with
+  `"lines"`. "あなたの称号は" / "です" are reached by no reference found.
+- **Culture festival stage shows** (added 2026-12-20, test images only):
+  subtitles in the show modules (resource table entries 0x3E0 and 0x400,
+  loaded at 0x800C0000, EXE text routines): the period play 親子連れ狐
+  (`STAGE1`, Disc 2 sector 275126, text 0x800C1030-0x800C11C0), the science
+  club robot (`STAGE2`, Disc 2 275510, 0x80146510-0x801467DC) and the fairy
+  tale シンジテラ (`STAGE3`, Disc 3 279453, 0x80130644-0x80130778). The
+  brass band announcement is a separate file loaded at 0x801031D0 (entry
+  0x300; `BRASS`, Disc 2 276327, Disc 3 279902): three lines, each drawn by
+  its code through the stage module's window functions. Every line starts
+  with 「 (kept in the English); `\n\n` is a line break with a blank line.
+  Discs 4 and 5 hold no stage-show text.
+- **Not handled:** the computer club (電脳部) module's credits (Disc 1
+  sector 62927, 0x800C0968-0x800C0AF0, reached through a record table at
+  0x80113628: pointer, u16 index, u16 x, u32 time). The module calls none of
+  the EXE's text routines, so whether its renderer takes letter pairs is not
+  known.
 
 ### 13.1 Tables: the phone book and the date places (experiment 11)
 
@@ -840,6 +901,42 @@ for the name-entry buttons (save9):
   BUTTON is already English. `tools/art/title_menu.py` draws GAME START, OPTIONS,
   POCKETSTATION, EXTRAS (Poppins Medium, coloured row by row from the
   Japanese, 2-px shadow; experiment 21).
+- **Phone book status table (OV1, Discs 2-5).** The header of the girls'
+  status table Takumi shows over the phone (NAME 文系 理系 芸術 運動 雑学) is baked into the
+  notebook background: 8-bit 128x128 image records, four side by side per
+  binder page, two pages (Disc 2 r23380:440 r23381:1900 r23382:496
+  r23382:1308 and r23384:916 r23385:772 r23385:1388 r23386:128; same
+  pictures on Discs 3-5 at other sectors). Found without a save state by
+  exporting every record of the overlay. The kanji are 0xE3 with a 0x01
+  outline on 0xD8 paper, rows 8-21; `tools/art/phone_stats.py` draws
+  Lit. Sci. Art Sports Trivia the same way (6 records patched, on screen
+  pending). "NAME" is already English.
+- **Festival minigames (Katanuki, Goldfish Scoop).** Their labels are 4-bit
+  pictures in the resources after the modules (Disc 1 r61266:740 ...
+  r61430:896, streams s62269:348 / s62270:372; byte-identical copies on Discs
+  2 and 4). `tools/art/festival.py` redraws the shape names, Break /
+  Continue, Hi / Lo, PRIZE GET!, the OK stamp, SUCCESS / FAILED, TIME UP!,
+  the kung-fu shout, Today's Results, "fish" and the Poi / HP gauge labels
+  (10 pictures; on screen pending). The other minigames' picture text is
+  listed in the project notes (`tm2-minigame-pictures`).
+- **100 m dash and Bo-Taoshi.** `tools/art/dash.py` (1st-4th, DISQUALIFIED /
+  FOUL!, Ready / Set bubbles, "Press X now to go back") and
+  `tools/art/botaoshi.py` (VICTORY / DEFEAT / DRAW, the team-setup sheet:
+  tactics, abbreviations, stats, Team / Solo). Copies on Discs 2 and 4 are
+  found by content.
+- **100 m instruction board (`tools/art/dash_board.py`).** The board is not
+  one picture but two 8-bit 128x128 atlases (r59362:824 and r59365:1384 on
+  Disc 1, VRAM 640,384 / 704,384) whose strips the game places on screen at
+  fixed offsets. The layout was recovered by matching 8x8 tiles of both
+  textures against a save-state framebuffer (pixel-equality structure plus
+  consistent colours); each strip is screen = texture + offset. Some texture
+  rows are drawn in two places (e.g. the right half of lines 1-2 and the top
+  of another strip), so the script refuses to write any pixel that is shown
+  twice or not shown at all, and lays the English out letter by letter
+  through the strip table. Everything but paper index 105 is text (104 is
+  part of the glyph outlines); R rows 46-49 are frame graphics and stay.
+  The Bo-Taoshi board (r60569-r60577) is presumably the same scheme and is
+  still Japanese.
 - **Inserted names and honorifics (`tools/strpack.py`, experiment 24).**
   `{char:NN}` (engine 0x800E3030) copies a name from the table at 0x80111588
   (3 pointers per character: surname, given name, nickname; which one, and
@@ -901,6 +998,11 @@ near the end of the module (two for a few strings). `n01` + text with
 | `gN`, `sN` | one digit each (call `0x800C8548`; wait for a sound state) |
 | `r` | resets the frame counter |
 | other bytes < 0x80 | skipped |
+
+Five strings carry a slip the routine skips: a tab, or a fifth digit after a
+`t` mark (`t00280`). `endings.decode` shows those as `{b09}` / `{b30}`, and
+`endings.clean` drops them, so these lines are taken too (before 2026-12-20
+they were left out: Miho's, Kaede's and Mei's confessions lost 25 lines).
 
 **Names**: short strings reached through pointer words (speaker labels, the
 words put into the narration); one honorific per module is also loaded with
@@ -1037,6 +1139,21 @@ Whether the letter pairs show correctly there is **not yet seen on screen**.
 **Patching.** `tools/minigames.py` re-encodes the lines in place, recomputes
 the jumps and pads with `FF`; a script whose English is longer than its
 room stays Japanese. Scenes `G_MINIGAME1`/`G_MINIGAME2` (packed).
+
+**Other text in the modules (`tools/uitext.py` FESTA1/FESTA2, `tools/strpack.py`).**
+Plain Shift-JIS, outside the scripts, all now in `menus.json` (on screen pending):
+
+- A copy of the engine's `{char:NN}` name table at 0x800C0004 (entry 107) and
+  0x800C0198 (entry 103), 8-byte fields followed by pointer tables. Repacked
+  by `strpack` like the engine's (34 and 33 references).
+- The result screen: もう一度プレイしますか？ / はい / いいえ / 所要時間 / パスワード
+  (所要時間 only in entry 107 on Disc 1), reached by `lui` + `addiu`.
+- Entry 107: the die-cutting shapes' hints, 8 records of 141 bytes = 3 lines
+  x 47 bytes (text + NUL), at 0x800D38B0 on Disc 1 and 0x800D38E0 on Discs 2
+  and 4. The code reads base + 141 * n + 47 * line and writes each line into
+  a window set up at 0x800C5D5C as 24 columns x 3 rows (the window routine
+  0x800C0A9C stores 2-byte codes in a cell grid, 0x0A = new line). English:
+  up to 46 bytes per line; only lines that hold Japanese are offered.
 
 Still open: a second section in scene `G336000` (Disc 2 sector 253519,
 offset 0x1D3, 8 lines, 4 of them not in the translation files) and one
