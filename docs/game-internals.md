@@ -612,6 +612,13 @@ texts), #5 (Option Room), #6 (memory card, file select).
   (sector 543 on all discs, 0x800C0000, module `CARDCHK`). The memory-card
   file titles at 0x80015C18-0x80015D17 stay Japanese (the console's card
   manager shows them).
+- **The opening** (first day after the childhood prologue; module
+  `OPENING`, Disc 1 sector 31936 at 0x801811E0, Disc 2 sector 266524 at
+  0x80181228): the hero's lines あれから７年 / か… / …… 帰ってきたんだなぁ。 /
+  あっ、ひびきの高校だ。 are typed out piece by piece by engine `0x800EC9A0(text,
+  delay, flags)`; `0x800EC770(column, row)` sets the cursor (column 3 for the
+  「, 4 for text; a new line after column 24). Each piece is its own string,
+  so the English pieces must read on from one another.
 - **Not handled:** the computer club (電脳部) module's credits (Disc 1
   sector 62927, 0x800C0968-0x800C0AF0, reached through a record table at
   0x80113628: pointer, u16 index, u16 x, u32 time). The module calls none of

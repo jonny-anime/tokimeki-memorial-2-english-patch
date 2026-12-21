@@ -2188,5 +2188,9 @@
  "ui-87e2c6cd6d": {"ja": "【ＤＩＳＣ　５】", "en": "【DISC 5】", "max_bytes": 16, "where": ["1:BOOT@80011314", "2:BOOT@80011314", "3:BOOT@80011314", "4:BOOT@80011314", "5:BOOT@80011314"]},
  "ui-b2e1128ca6": {"ja": "【ＤＩＳＣ　４】", "en": "【DISC 4】", "max_bytes": 16, "where": ["1:BOOT@80011328", "2:BOOT@80011328", "3:BOOT@80011328", "4:BOOT@80011328", "5:BOOT@80011328"]},
  "ui-b92b5f96ba": {"ja": "【ＤＩＳＣ　３】", "en": "【DISC 3】", "max_bytes": 16, "where": ["1:BOOT@8001133c", "2:BOOT@8001133c", "3:BOOT@8001133c", "4:BOOT@8001133c", "5:BOOT@8001133c"]},
- "ui-31f3253955": {"ja": "【ＤＩＳＣ　２】", "en": "【DISC 2】", "max_bytes": 16, "where": ["1:BOOT@80011350", "2:BOOT@80011350", "3:BOOT@80011350", "4:BOOT@80011350", "5:BOOT@80011350"]}
+ "ui-31f3253955": {"ja": "【ＤＩＳＣ　２】", "en": "【DISC 2】", "max_bytes": 16, "where": ["1:BOOT@80011350", "2:BOOT@80011350", "3:BOOT@80011350", "4:BOOT@80011350", "5:BOOT@80011350"]},
+ "ui-1c9a6642f6": {"ja": "あれから７年", "en": "Seven years,", "max_bytes": 15, "where": ["1:OPENING@801811e8", "2:OPENING@80181230"]},
+ "ui-24f3047c31": {"ja": "か…", "en": " huh", "max_bytes": 7, "where": ["1:OPENING@801811f8", "2:OPENING@80181240"]},
+ "ui-9f1b4b2e7e": {"ja": "帰ってきたんだなぁ。", "en": " So I'm finally back.", "max_bytes": 23, "where": ["1:OPENING@8018120c", "2:OPENING@80181254"]},
+ "ui-ae91b80093": {"ja": "あっ、ひびきの高校だ。", "en": "Oh, Hibikino High!", "max_bytes": 23, "where": ["1:OPENING@80181224", "2:OPENING@8018126c"]}
 }

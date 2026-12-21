@@ -62,6 +62,14 @@ CHILD_TEXT = [(0x800C021C, 0x800C0220)]
 # 0x801843A0. Only those lines.
 GRAD_MODULE = {"SLPM_863.55": (8967 * 2048, 0x801811E0, 7 * 2048)}
 GRAD_TEXT = [(0x80181430, 0x801815F8)]
+# The opening (first day, Discs 1 and 2): an event module whose first strings
+# are the hero's lines, typed out piece by piece by engine 0x800EC9A0 (text
+# grid from column 4, a new line after column 24). Taken: offsets 8-0x5C
+# (あれから７年 / か… / 帰ってきたんだなぁ。 / あっ、ひびきの高校だ。); the 「
+# before them (offset 4) stays, as do the pieces that are only dots.
+OPEN_MODULE = {"SLPM_863.55": (31936 * 2048, 0x801811E0, 0x1000),
+               "SLPM_863.56": (266524 * 2048, 0x80181228, 0x1000)}
+OPEN_TEXT = (8, 0x5C)
 # The Extras ("OMAKE ROOM") screens and the minigames they start (Disc 1; each
 # is a module loaded at 0x800C0000 through the table at sector 541). Sizes of
 # the first four are not in the EXE's table: taken from where their code and
@@ -195,6 +203,8 @@ def modules(data, path):
         mods.append(("CHILD",) + CHILD_MODULE[name])
     if name in GRAD_MODULE:
         mods.append(("GRAD",) + GRAD_MODULE[name])
+    if name in OPEN_MODULE:
+        mods.append(("OPENING",) + OPEN_MODULE[name])
     mods += EXTRA_MODULES.get(name, [])
     mods += [CARDCHK, BOOT]
     mods += [(m, sec * 2048, 0x800C0000, n * 2048) for m, sec, n in FESTA_MODULES.get(name, [])]
@@ -309,6 +319,8 @@ def scan(data, path):
             cand = [c for c in cand if any(lo <= B + c[0] < hi for lo, hi in NAME_TEXT)]
         if name == "GRAD":
             cand = [c for c in cand if any(lo <= B + c[0] < hi for lo, hi in GRAD_TEXT)]
+        if name == "OPENING":
+            cand = [c for c in cand if OPEN_TEXT[0] <= c[0] < OPEN_TEXT[1]]
         if name == "CARDCHK" or any(name == m[0] for v in EXTRA_MODULES.values() for m in v):
             cand = [c for c in cand if _plain_japanese(c[1])]
         hints = []
